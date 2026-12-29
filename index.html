@@ -1,0 +1,2475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Battle of Armour — Hangar</title>
+
+  <!-- Industrial Military Typography (non-blocking async load with graceful system fallback) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet" /></noscript>
+
+  <!-- Three.js ESM Import Map (supports OrbitControls, GLTFLoader, DRACOLoader) -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="fps-counter-pill" class="fps-good" aria-live="off">60 FPS &bull; 16.7 ms</div>
+  <!-- STORM DYNAMICS SPLASH + MINIMALIST FULL-BLEED LOADING SCREEN -->
+  <div id="app-loading-screen" class="app-loading-screen sd-intro-active" role="status" aria-live="polite">
+    <!-- Full-bleed static randomly-picked wallpaper (strictly 1 unchanging image per load) -->
+    <div id="loading-bg-layer" class="loading-bg-layer" aria-hidden="true"></div>
+    <div class="loading-bg-vignette" aria-hidden="true"></div>
+
+    <!-- STAGE 1 & 2: Pure Black STORM DYNAMICS ("SD") Intro -> BATTLE OF ARMOUR Straight Above It -->
+    <div id="sd-splash-layer" class="sd-splash-layer" aria-hidden="false">
+      <div class="sd-splash-stack">
+        <div id="sd-boa-above" class="sd-boa-above">
+          <div class="sd-boa-title">BATTLE OF ARMOUR</div>
+          <div class="sd-boa-rule"></div>
+        </div>
+        <div class="sd-logo-wrap">
+          <svg id="sd-svg" viewBox="0 0 414 180" class="sd-svg" role="img" aria-label="Storm Dynamics SD Logo">
+            <defs>
+              <path id="sd-path-s" d="M 44 20 L 194 20 L 162 52 L 60 52 L 52 60 L 52 66 L 60 74 L 156 74 L 180 98 L 180 136 L 156 160 L 18 160 L 50 128 L 140 128 L 148 120 L 148 114 L 140 106 L 44 106 L 20 82 L 20 44 Z" />
+              <path id="sd-path-d" d="M 212 20 L 366 20 L 394 48 L 394 132 L 366 160 L 174 160 L 198 136 L 198 116 L 230 84 L 230 128 L 352 128 L 362 118 L 362 62 L 352 52 L 180 52 Z" />
+              <path id="sd-path-slash" d="M 198 90 L 230 58 L 230 71 L 198 103 Z" />
+              <clipPath id="sd-clip-main">
+                <use href="#sd-path-s" />
+                <use href="#sd-path-d" />
+                <use href="#sd-path-slash" />
+              </clipPath>
+              <linearGradient id="sd-sweep-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0" />
+                <stop offset="30%" stop-color="#FFFFFF" stop-opacity="0.32" />
+                <stop offset="48%" stop-color="#FFFFFF" stop-opacity="0.98" />
+                <stop offset="53%" stop-color="#FFFFFF" stop-opacity="1" />
+                <stop offset="70%" stop-color="#E8EAED" stop-opacity="0.28" />
+                <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+              </linearGradient>
+              <filter id="sd-beam-glow" x="-40%" y="-40%" width="180%" height="180%">
+                <feGaussianBlur stdDeviation="3.5" result="blur" />
+                <feMerge>
+                  <feMergeNode in="blur" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+            </defs>
+            <g class="sd-fill-base">
+              <use href="#sd-path-s" fill="#E8EAED" />
+              <use href="#sd-path-d" fill="#E8EAED" />
+            </g>
+              <g class="sd-fill-amber">
+                <use href="#sd-path-slash" fill="#ef4444" />
+              </g>
+              <use id="sd-stroke-s-blur" href="#sd-path-s" class="sd-draw-stroke sd-draw-blur" stroke="#FFFFFF" stroke-width="4.5" />
+              <use id="sd-stroke-d-blur" href="#sd-path-d" class="sd-draw-stroke sd-draw-blur" stroke="#FFFFFF" stroke-width="4.5" />
+              <use id="sd-stroke-s-crisp" href="#sd-path-s" class="sd-draw-stroke sd-draw-crisp" stroke="#FFFFFF" stroke-width="1.8" />
+              <use id="sd-stroke-d-crisp" href="#sd-path-d" class="sd-draw-stroke sd-draw-crisp" stroke="#FFFFFF" stroke-width="1.8" />
+              <use id="sd-stroke-slash" href="#sd-path-slash" class="sd-draw-stroke sd-draw-amber" stroke="#ef4444" stroke-width="3.5" />
+            <g clip-path="url(#sd-clip-main)">
+              <g class="sd-light-sweep">
+                <polygon points="60,-20 155,-20 85,200 -10,200" fill="url(#sd-sweep-grad)" filter="url(#sd-beam-glow)" />
+                <polygon points="108,-20 116,-20 46,200 38,200" fill="#FFFFFF" opacity="0.92" />
+              </g>
+            </g>
+          </svg>
+        </div>
+        <div class="sd-brand-title">STORM DYNAMICS</div>
+      </div>
+    </div>
+
+    <!-- STAGE 3: Minimalist Full-Bleed Loading Chrome (Bottom-Left % + Edge-to-Edge Bottom Progress Bar) -->
+    <div id="loading-minimal-chrome" class="loading-minimal-chrome">
+      <div class="loading-min-head">
+        <h1 id="loading-title-text" class="loading-title">BATTLE OF ARMOUR</h1>
+        <div id="loading-sub-text" class="loading-subtitle">INITIALIZING ARMORED HANGAR</div>
+      </div>
+
+      <div id="briefing-panel" class="briefing-panel" aria-label="Tactical Map Briefing">
+        <div class="brief-team-col ally">
+          <div class="brief-col-head ally">
+            <span class="brief-team-dot ally"></span>
+            <span>ALLIES</span>
+            <span id="brief-allies-count" class="brief-team-count">0</span>
+          </div>
+          <div id="brief-allies-list" class="brief-team-list"></div>
+        </div>
+
+        <div class="brief-center-col">
+          <div class="brief-vs-crest">
+            <span class="brief-vs-line"></span>
+            <span id="brief-vs-label" class="brief-vs-badge">VS</span>
+            <span class="brief-vs-line"></span>
+          </div>
+          <div class="brief-minimap-box">
+            <img id="brief-minimap-img" class="brief-minimap-img" alt="Map Overview" />
+            <canvas id="brief-minimap-canvas" width="260" height="260"></canvas>
+            <span id="brief-map-chip" class="brief-map-chip">TACTICAL MAP</span>
+          </div>
+          <div class="brief-map-legend">
+            <span><i class="lg-dot ally"></i>Allies</span>
+            <span><i class="lg-dot enemy"></i>Enemies</span>
+            <span><i class="lg-dot restock"></i>Restock</span>
+          </div>
+        </div>
+
+        <div class="brief-team-col enemy">
+          <div class="brief-col-head enemy">
+            <span id="brief-enemies-count" class="brief-team-count">0</span>
+            <span>ENEMIES</span>
+            <span class="brief-team-dot enemy"></span>
+          </div>
+          <div id="brief-enemies-list" class="brief-team-list"></div>
+        </div>
+      </div>
+
+      <div class="loading-bottom-dock">
+        <div id="brief-tip-text" class="brief-tip"></div>
+        <div class="loading-meta-row">
+          <span id="loading-pct-text" class="loading-pct">0%</span>
+          <span id="loading-status-text" class="loading-status-label">Loading 3D engine &amp; shaders...</span>
+        </div>
+        <div class="loading-bar-track">
+          <div id="loading-bar-fill" class="loading-bar-fill"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 1. CENTRAL 3D VIEWPORT -->
+  <div id="viewport-container">
+    <canvas id="hangar-canvas"></canvas>
+  </div>
+  <div class="viewport-vignette"></div>
+
+  <!-- Drag & drop local .GLB/.GLTF preview overlay -->
+  <div id="drop-overlay" class="drop-overlay">
+    <div class="drop-overlay-box">
+      <h2>Drop 3D Tank Model (.GLB / .GLTF)</h2>
+      <p>Replaces the active hangar vehicle on the turntable and updates its thumbnail.</p>
+    </div>
+  </div>
+
+  <!-- HUD OVERLAY ROOT -->
+  <div class="hud-layer">
+    <!-- 2. TOP HEADER BAR -->
+    <header class="top-header">
+      <!-- Left Slot (Profile & 3-signal Sync dot live in Left Sidebar) -->
+      <div class="header-left-group">
+        <button id="btn-dev-mode-pill" class="dev-mode-header-pill" type="button" title="Open Developer Mode (F9)" hidden>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+          <span>DEV MODE</span>
+        </button>
+      </div>
+
+      <!-- Center Action Cluster: Wide Crimson BATTLE Button + Mode Selector -->
+      <div class="battle-cluster-wrap">
+        <div class="battle-cluster">
+          <button id="btn-battle" class="btn-battle" type="button">
+            <span id="btn-battle-label" class="btn-battle-text">BATTLE</span>
+          </button>
+          <button id="btn-mode-selector" class="btn-mode-selector" type="button" title="Select Battle Mode">
+            <span id="active-mode-icon"></span>
+            <span class="mode-caret"></span>
+          </button>
+        </div>
+
+        <!-- Active Matchmaking Banner -->
+        <div id="queue-banner" class="queue-banner metal-panel">
+          <span class="queue-pulse"></span>
+          <span id="queue-text">MATCHMAKING: STANDARD BATTLE &bull; 00:00</span>
+        </div>
+      </div>
+
+      <!-- Right Economy Readout + Top-Right SHOP Button (Settings moved to Left Sidebar bottom) -->
+      <div class="economy-cluster">
+        <div class="economy-bar metal-panel">
+          <button id="btn-hud-silver" class="currency-item currency-silver hud-coin-btn" type="button" title="Silver Credits — Click to open Shop Exchange">
+            <span class="hud-coin-icon-wrap" id="hud-coin-silver-wrap" aria-hidden="true">
+              <img id="hud-coin-silver-img" class="hud-coin-img" alt="" hidden />
+              <svg class="hud-coin-fallback" width="18" height="18" viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#c7d2de" stroke="#eef5fc" stroke-width="3"/><polygon points="32,12 37.5,24.8 51.2,25.8 40.6,34.8 43.8,48.2 32,41 20.2,48.2 23.4,34.8 12.8,25.8 26.5,24.8" fill="#ffffff"/></svg>
+            </span>
+            <span id="val-silver" class="currency-value">2,480,500</span>
+          </button>
+          <div class="currency-divider"></div>
+          <button id="btn-hud-gold" class="currency-item currency-gold hud-coin-btn" type="button" title="Gold — Click to open Shop Mint &amp; Exchange">
+            <span class="hud-coin-icon-wrap" id="hud-coin-gold-wrap" aria-hidden="true">
+              <img id="hud-coin-gold-img" class="hud-coin-img" alt="" hidden />
+              <svg class="hud-coin-fallback" width="18" height="18" viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#e5a928" stroke="#ffe58f" stroke-width="3"/><polygon points="32,12 37.5,24.8 51.2,25.8 40.6,34.8 43.8,48.2 32,41 20.2,48.2 23.4,34.8 12.8,25.8 26.5,24.8" fill="#fff3be"/></svg>
+            </span>
+            <span id="val-gold" class="currency-value">4,250</span>
+          </button>
+        </div>
+
+        <button id="btn-header-shop" class="btn-header-shop" type="button" title="Open Shop">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>
+            <line x1="3" y1="6" x2="21" y2="6"/>
+            <path d="M16 10a4 4 0 0 1-8 0"/>
+          </svg>
+          <span>SHOP</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 3. LEFT VERTICAL SIDEMENU (BLITZ STYLE) -->
+    <nav id="left-sidemenu" class="left-sidemenu metal-panel" aria-label="Hangar Navigation"></nav>
+
+    <!-- 1. ENGINEERING MODE 3-COLUMN WORKSPACE (~20% Left | ~50% Center 3D Tank | ~30% Right Stats + 3D Part Preview) -->
+    <section id="overlay-engineering" class="eng-workspace" aria-label="Engineering Mode">
+      <header class="ui-popup-topbar floating-3d-topbar">
+        <div class="overlay-title-group">
+          <span class="overlay-title">Engineering</span>
+          <div class="nav-group-pills" role="navigation" aria-label="3D Customization">
+            <button class="nav-group-pill" type="button" data-quick-nav="armoury:armor">Armor</button>
+            <button class="nav-group-pill" type="button" data-quick-nav="armoury:secondary">Sec. Weapons</button>
+          </div>
+          <button id="eng-open-secw" class="ui-pill-btn amber" type="button" style="display:none;" aria-hidden="true">Sec. Weapons</button>
+        </div>
+        <div class="ui-topbar-right">
+          <div class="ui-popup-econ" data-popup-econ></div>
+          <button class="ui-back-garage-btn" data-close-overlay type="button"><span>&larr; Garage</span><kbd class="ui-esc-chip">ESC</kbd></button>
+        </div>
+      </header>
+      <!-- LEFT COLUMN (~20%): Hero Tank, Zones, Slots, Layer Stack & Armor/Material List -->
+      <aside id="eng-left-col" class="eng-left-col">
+        <div id="eng-hero-strip" class="eng-hero-strip"></div>
+        <div id="eng-zone-tabs" class="eng-zone-tabs"></div>
+        <div id="eng-body" class="eng-body"></div>
+      </aside>
+
+      <!-- CENTER COLUMN (~50% OPEN 3D TURNTABLE): Floating Zone Camera Focus Strip -->
+      <div id="eng-center-bar" class="eng-center-bar"></div>
+      <div class="eng-center-hint">
+        <span>Drag center 3D viewport to orbit 360° &bull; Scroll to zoom &bull; All armor changes apply live</span>
+      </div>
+
+      <!-- RIGHT COLUMN (~30%): Live Vehicle Stats + Mass/Protection Telemetry + 3D Material/Part Preview -->
+      <aside id="eng-right-col" class="eng-right-col">
+        <div class="eng-right-top">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <span id="eng-right-tank-title" class="overlay-title" style="font-size:15px;">M1A2 Abrams</span>
+            <span style="font-size:11px;color:#4ade80;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;">LIVE SYNC</span>
+          </div>
+          <div id="eng-live-stats" class="eng-stats-compact"></div>
+          <div id="eng-telemetry" class="eng-telemetry-grid"></div>
+          <div class="eng-io-row">
+            <button id="eng-btn-export" class="eng-mini-act" style="flex:1;padding:5px;" type="button">Export JSON</button>
+            <button id="eng-btn-import" class="eng-mini-act" style="flex:1;padding:5px;" type="button">Import JSON</button>
+            <button id="eng-btn-clear" class="eng-mini-act" style="padding:5px 8px;border-color:rgba(248,113,113,0.45);color:#fecaca;" type="button">Clear</button>
+          </div>
+          <div id="eng-json-drawer" class="eng-json-drawer">
+            <textarea id="eng-json-textarea" class="eng-json-textarea" spellcheck="false" placeholder='{"schema":"boa-modular-armor-v1","tankId":"m1a2","slots":{}}'></textarea>
+            <div class="eng-io-row">
+              <button id="eng-btn-copy" class="eng-mini-act" style="flex:1;padding:4px;" type="button">Copy JSON</button>
+              <button id="eng-btn-apply-import" class="eng-mini-act" style="flex:1;padding:4px;border-color:var(--amber-bright);color:var(--amber-pale);" type="button">Apply Import</button>
+              <button id="eng-btn-close-io" class="eng-mini-act" style="padding:4px 8px;" type="button">Hide</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Half of Right Column: Interactive 3D Material / Armor Part Preview (Ammo Inspector Style) -->
+        <div class="eng-right-preview">
+          <div class="eng-3d-head">
+            <span style="font-family:var(--font-display);font-size:12px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:var(--amber-bright);">3D Armor Preview</span>
+            <div class="eng-mode-toggle" role="group" aria-label="Armor Preview LOD">
+              <button id="eng-mode-showcase" class="eng-mode-btn active" type="button">Showcase</button>
+              <button id="eng-mode-combat" class="eng-mode-btn" type="button">Combat</button>
+            </div>
+          </div>
+          <div id="eng-part-3d-wrap" class="eng-3d-wrap">
+            <canvas id="eng-part-3d-canvas"></canvas>
+            <div class="eng-3d-controls">
+              <button id="eng-3d-spin" class="eng-mini-act" type="button" style="border-color:var(--amber-bright);color:var(--amber-pale);">Spin: ON</button>
+              <div style="display:flex;gap:3px;">
+                <button id="eng-3d-zoom-in" class="eng-mini-act" type="button" title="Zoom In">+</button>
+                <button id="eng-3d-zoom-out" class="eng-mini-act" type="button" title="Zoom Out">&minus;</button>
+                <button id="eng-3d-reset" class="eng-mini-act" type="button" title="Reset Angle">Reset</button>
+              </div>
+            </div>
+          </div>
+          <div id="eng-3d-spec" class="eng-3d-spec"></div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- 1B. SECONDARY WEAPONS 3-COLUMN WORKSPACE (10 Modular Roof Weapons + Live 3D Inspector) -->
+    <section id="overlay-secondary-weapons" class="secw-workspace" aria-label="Secondary Weapons">
+      <header class="ui-popup-topbar floating-3d-topbar">
+        <div class="overlay-title-group">
+          <span class="overlay-title">Secondary Weapons</span>
+          <div class="nav-group-pills" role="navigation" aria-label="3D Customization">
+            <button class="nav-group-pill" type="button" data-quick-nav="armoury:armor">Armor</button>
+            <button class="nav-group-pill active" type="button" data-quick-nav="armoury:secondary">Sec. Weapons</button>
+            <button class="nav-group-pill" type="button" data-quick-nav="armoury:loadout">Loadout</button>
+          </div>
+        </div>
+        <div class="ui-topbar-right">
+          <div class="ui-popup-econ" data-popup-econ></div>
+          <button class="ui-back-garage-btn" data-close-overlay type="button"><span>&larr; Garage</span><kbd class="ui-esc-chip">ESC</kbd></button>
+        </div>
+      </header>
+      <!-- LEFT COLUMN: All 10 Weapons Grouped by Category (Light, HMG, Autocannon) -->
+      <aside class="secw-col">
+        <div id="secw-tank-strip" style="padding:7px 10px;border-bottom:1px solid rgba(255,255,255,0.07);display:flex;flex-wrap:wrap;gap:4px;"></div>
+        <div id="secw-weapons-list" class="secw-list-scroll"></div>
+      </aside>
+
+      <!-- CENTER COLUMN: Interactive 3D Preview Viewport -->
+      <div class="secw-col">
+        <div class="secw-stage-head">
+          <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+            <span id="secw-stage-title" class="overlay-title" style="font-size:15px;">M2HB 12.7mm Heavy MG</span>
+            <span id="secw-live-badge" class="secw-eq-badge">EQUIPPED</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <div class="eng-mode-toggle" role="group" aria-label="Weapon Render Mode">
+              <button id="secw-mode-showcase" class="eng-mode-btn active" type="button">Showcase</button>
+              <button id="secw-mode-combat" class="eng-mode-btn" type="button">Combat</button>
+            </div>
+            <button id="secw-axis-toggle" class="eng-mini-act" type="button">Show Mount Axis (+Z): OFF</button>
+            <button id="secw-open-eng" class="eng-mini-act" type="button" style="border-color:rgba(245,158,11,0.45);color:var(--amber-pale);">Armor Mode</button>
+          </div>
+        </div>
+        <div id="secw-3d-wrap" class="secw-stage-wrap">
+          <canvas id="secw-3d-canvas"></canvas>
+          <div class="secw-stage-hud">
+            <span id="secw-tri-badge" class="secw-stage-badge">0 TRIS &bull; &Oslash;0.38m BASE (0,0,0)</span>
+            <span id="secw-muzzle-badge" class="secw-stage-badge">MUZZLE +Z</span>
+          </div>
+          <div class="secw-stage-footer">
+            <div style="display:flex;align-items:center;gap:6px;">
+              <button id="secw-test-fire" class="secw-fire-btn" type="button">Test Fire Burst</button>
+              <button id="secw-spin-toggle" class="eng-mini-act" type="button" style="padding:6px 9px;border-color:var(--amber-bright);color:var(--amber-pale);">Spin: ON</button>
+            </div>
+            <div style="display:flex;align-items:center;gap:4px;">
+              <button id="secw-zoom-in" class="eng-mini-act" type="button" style="padding:5px 8px;">+</button>
+              <button id="secw-zoom-out" class="eng-mini-act" type="button" style="padding:5px 8px;">&minus;</button>
+              <button id="secw-reset-cam" class="eng-mini-act" type="button" style="padding:5px 9px;">Reset</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT COLUMN: Full Stats Card & Live Loadout Summary -->
+      <aside class="secw-col">
+        <div class="overlay-topbar" style="padding: 9px 12px;">
+          <span class="overlay-title" style="font-size:13.5px;letter-spacing:0.06em;color:var(--amber-bright);">Weapon Specs</span>
+          <span style="font-size:11px;color:#4ade80;font-weight:800;letter-spacing:0.07em;text-transform:uppercase;">LIVE SYNC</span>
+        </div>
+        <div id="secw-stats-body" class="secw-stats-body"></div>
+      </aside>
+    </section>
+
+    <!-- 1C. UNIFIED MWT-STYLE ARMOURY OVERLAY (70%-80% OPEN 3D TURNTABLE + X-RAY ARMOR INSPECTOR) -->
+    <section id="overlay-armoury" class="armoury-overlay" aria-label="Armoury">
+      <header class="armoury-topbar ui-popup-topbar floating-3d-topbar">
+        <div class="armoury-top-left overlay-title-group">
+          <span style="font-family:var(--font-display);font-size:13px;font-weight:800;letter-spacing:0.12em;color:var(--ui-text-muted);text-transform:uppercase;">ARMOURY &middot;</span>
+          <span id="armoury-top-tank" class="armoury-top-tank">M1A2 ABRAMS</span>
+        </div>
+        <div class="ui-topbar-right">
+          <button id="armoury-btn-back" class="ui-back-garage-btn" type="button"><span>&larr; Garage</span><kbd class="ui-esc-chip">ESC</kbd></button>
+        </div>
+      </header>
+
+      <!-- Minimalistic Reactive Square Mode Bar (Expands on hover/active) -->
+      <div id="armoury-mode-bar" class="armoury-mode-bar" aria-label="Armor Placement Mode">
+        <button class="armoury-mode-btn" data-arm-mode="examine" type="button" title="Examine — Inspect any tank component">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
+          <span class="am-lbl">Examine</span>
+        </button>
+        <button class="armoury-mode-btn active" data-arm-mode="add" type="button" title="Add — Hover & click on tank to attach">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          <span class="am-lbl">Add</span>
+        </button>
+        <button class="armoury-mode-btn" data-arm-mode="delete" type="button" title="Delete — Hover & click on tank to remove">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14"/></svg>
+          <span class="am-lbl">Delete</span>
+        </button>
+        <button class="armoury-mode-btn" data-arm-mode="fill" type="button" title="Fill — Fill slot to max layers">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><polygon points="12,3 21,8 12,13 3,8"/><polyline points="3,12.5 12,17.5 21,12.5"/><polyline points="3,16.5 12,21.5 21,16.5"/></svg>
+          <span class="am-lbl">Fill</span>
+        </button>
+        <span id="armoury-mode-brush" class="armoury-mode-brush">Attach: <strong>Rolled Steel</strong></span>
+      </div>
+
+      <!-- Floating 3D Slot Hover Tooltip -->
+      <div id="armoury-slot-tooltip" class="armoury-slot-tooltip" aria-hidden="true"></div>
+
+      <!-- Compact Armor X-Ray Color Legend (Visible when X-Ray Active) -->
+      <div id="xray-legend-bar" class="xray-legend-bar" aria-label="Armor X-Ray Legend">
+        <span class="xray-swatch"><span class="xray-dot" style="background:#a855f7;"></span>&gt;600mm Cheek/Mantlet</span>
+        <span class="xray-swatch"><span class="xray-dot" style="background:#ef4444;"></span>Glacis / ERA / Skirts</span>
+        <span class="xray-swatch"><span class="xray-dot" style="background:#3b82f6;"></span>Mid Side / Rear</span>
+        <span class="xray-swatch"><span class="xray-dot" style="background:#22c55e;"></span>Thin (&le;55mm · 20/30mm Pen)</span>
+        <span class="xray-swatch"><span class="xray-dot" style="background:#ff1e42;box-shadow:0 0 6px #ff1e42;"></span>Ammo Rack</span>
+        <span class="xray-swatch"><span class="xray-dot" style="background:#22e3a1;box-shadow:0 0 6px #22e3a1;"></span>Crew</span>
+      </div>
+
+      <!-- Interactive X-Ray Layer Visibility Filters (Visible when X-Ray Active) -->
+      <div id="xray-filter-bar" class="xray-filter-bar" aria-label="Armor X-Ray Layer Filters">
+        <span class="xray-filter-lbl">LAYERS:</span>
+        <button class="xray-filter-btn active" data-xray-filter="armor" style="--xf-color:#ef4444;" type="button" title="Toggle External Tank Armor Mesh"><span class="xf-dot"></span>ARMOUR</button>
+        <button class="xray-filter-btn active" data-xray-filter="outline" style="--xf-color:#7dd3fc;" type="button" title="Toggle Tank Silhouette Outline"><span class="xf-dot"></span>OUTLINE</button>
+        <button class="xray-filter-btn active" data-xray-filter="tracks" style="--xf-color:#22c55e;" type="button" title="Toggle Tracks &amp; Road Wheels"><span class="xf-dot"></span>TRACKS</button>
+        <button class="xray-filter-btn active" data-xray-filter="ammo" style="--xf-color:#ff1e42;" type="button" title="Toggle Internal Ammo Racks"><span class="xf-dot"></span>AMMO</button>
+        <button class="xray-filter-btn active" data-xray-filter="crew" style="--xf-color:#22e3a1;" type="button" title="Toggle Seated Crew"><span class="xf-dot"></span>CREW</button>
+        <button class="xray-filter-btn active" data-xray-filter="internals" style="--xf-color:#94a3b8;" type="button" title="Toggle Engine, Transmission &amp; Breech"><span class="xf-dot"></span>INTERNALS</button>
+      </div>
+
+      <!-- Full-Height Solid Black Expanding Left Rail (Simplified Clear Icons, Smooth Blur Finish) -->
+      <nav id="armoury-rail" class="armoury-rail" aria-label="Armoury Sections">
+        <button class="armoury-rail-btn active" data-armoury-tab="armor" type="button" title="Armor">
+          <span class="armoury-rail-ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2.8l8.2 3v6.3c0 4.9-3.4 8.2-8.2 9.2-4.8-1-8.2-4.3-8.2-9.2V5.8L12 2.8z" fill="currentColor" fill-opacity="0.16"/>
+              <path d="M12 6.2l5 1.8v3.9c0 3-2 5.2-5 6-3-.8-5-3-5-6V8l5-1.8z" fill="currentColor" fill-opacity="0.22"/>
+              <line x1="12" y1="6.4" x2="12" y2="17.8"/>
+            </svg>
+          </span>
+          <span class="armoury-rail-meta"><span class="armoury-rail-lbl">ARMOR</span><span id="armoury-rail-armor-sub" class="armoury-rail-sub">Plates &amp; ERA</span></span>
+        </button>
+        <button class="armoury-rail-btn" data-armoury-tab="camonets" type="button" title="Nets &amp; Camo">
+          <span class="armoury-rail-ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4.5" width="18" height="15" rx="1.8" fill="currentColor" fill-opacity="0.12"/>
+              <path d="M3 10.5l5-6M3 16.5l11-12M7.5 19.5l13-14M13.5 19.5l7.5-8"/>
+              <path d="M3 13.5l6.5 6M7.5 4.5l13 13M14 4.5l7 7"/>
+            </svg>
+          </span>
+          <span class="armoury-rail-meta"><span class="armoury-rail-lbl">CAMO &amp; NETS</span><span id="armoury-rail-camonet-sub" class="armoury-rail-sub">Livery &amp; Nets</span></span>
+        </button>
+        <button class="armoury-rail-btn" data-armoury-tab="tracks" type="button" title="Tracks">
+          <span class="armoury-rail-ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="7" width="20" height="10" rx="5" fill="currentColor" fill-opacity="0.16"/>
+              <circle cx="7" cy="12" r="2.1" fill="currentColor" fill-opacity="0.28"/>
+              <circle cx="12" cy="12" r="2.1" fill="currentColor" fill-opacity="0.28"/>
+              <circle cx="17" cy="12" r="2.1" fill="currentColor" fill-opacity="0.28"/>
+              <path d="M6.5 5.4h2M11 5.4h2M15.5 5.4h2M6.5 18.6h2M11 18.6h2M15.5 18.6h2"/>
+            </svg>
+          </span>
+          <span class="armoury-rail-meta"><span class="armoury-rail-lbl">TRACKS</span><span id="armoury-rail-track-sub" class="armoury-rail-sub">Std Padded</span></span>
+        </button>
+        <button class="armoury-rail-btn" data-armoury-tab="cannon" type="button" title="Main Gun">
+          <span class="armoury-rail-ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2.5 8.5h4.2l1.1 1.7v3.6l-1.1 1.7H2.5z" fill="currentColor" fill-opacity="0.26"/>
+              <rect x="7.8" y="11" width="13.2" height="2" rx="0.5" fill="currentColor" fill-opacity="0.22"/>
+              <rect x="12.2" y="9.8" width="3.8" height="4.4" rx="0.8" fill="currentColor" fill-opacity="0.32"/>
+              <line x1="21.5" y1="9.6" x2="21.5" y2="14.4"/>
+            </svg>
+          </span>
+          <span class="armoury-rail-meta"><span class="armoury-rail-lbl">MAIN GUN</span><span id="armoury-rail-cannon-sub" class="armoury-rail-sub">120 L/44</span></span>
+        </button>
+        <button class="armoury-rail-btn" data-armoury-tab="secondary" type="button" title="Machine Gun">
+          <span class="armoury-rail-ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 9.2h10.2v3.6H3z" fill="currentColor" fill-opacity="0.22"/>
+              <rect x="5.5" y="12.8" width="3.4" height="3.2" rx="0.5" fill="currentColor" fill-opacity="0.28"/>
+              <line x1="13.2" y1="10.8" x2="21.5" y2="10.8" stroke-width="1.8"/>
+              <line x1="15.2" y1="9.3" x2="15.2" y2="12.3"/>
+              <path d="M10.5 12.8l1.2 4.8M9 17.6h5.4M13.2 12.8l-.8 4.8"/>
+            </svg>
+          </span>
+          <span class="armoury-rail-meta"><span class="armoury-rail-lbl">MACHINE GUN</span><span id="armoury-rail-sec-sub" class="armoury-rail-sub">10 Weapons</span></span>
+        </button>
+        <button id="armoury-rail-xray" class="armoury-rail-btn" data-armoury-tab="xray" type="button" title="Armor X-Ray">
+          <span class="armoury-rail-ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2.2 12s3.8-5.8 9.8-5.8 9.8 5.8 9.8 5.8-3.8 5.8-9.8 5.8-9.8-5.8-9.8-5.8z" fill="currentColor" fill-opacity="0.14"/>
+              <circle cx="12" cy="12" r="3" fill="currentColor" fill-opacity="0.26"/>
+              <line x1="12" y1="3.4" x2="12" y2="6.2"/>
+              <line x1="12" y1="17.8" x2="12" y2="20.6"/>
+              <circle cx="12" cy="12" r="0.9" fill="currentColor" stroke="none"/>
+            </svg>
+          </span>
+          <span class="armoury-rail-meta"><span class="armoury-rail-lbl">X-RAY</span><span id="armoury-rail-xray-sub" class="armoury-rail-sub">OFF</span></span>
+        </button>
+      </nav>
+
+      <!-- Slim Contextual Side Drawer (~240px max beside rail) -->
+      <aside id="armoury-drawer" class="armoury-drawer" aria-label="Armoury Inspector Drawer">
+        <div class="armoury-drawer-head">
+          <span id="armoury-drawer-title">MODULAR ARMOR</span>
+          <button id="armoury-drawer-close" class="eng-mini-act" type="button" title="Collapse Drawer">&times;</button>
+        </div>
+        <div id="armoury-drawer-body" class="armoury-drawer-body"></div>
+      </aside>
+
+      <!-- Left-Cluster Vehicle Specs + Minimal Black-BG 3D Part Viewer (Tank displays openly on the RIGHT!) -->
+      <aside id="armoury-info-stack" class="armoury-right-stack" aria-label="Vehicle Performance and 3D Part Inspector">
+        <div id="armoury-stat-card" class="armoury-stat-card"></div>
+        <!-- Minimalistic Black-Background 3D Model Viewer -->
+        <div id="armoury-part-preview-card" class="armoury-preview-card" aria-label="3D Model Viewer">
+          <div class="armoury-preview-head">
+            <span id="armoury-preview-kicker" class="armoury-preview-kicker">3D MODEL</span>
+            <div style="display:flex;align-items:center;gap:4px;">
+              <button id="armoury-preview-mode" class="armoury-pbtn" style="display:none;" type="button">SHOWCASE</button>
+              <button id="armoury-preview-expand" class="armoury-preview-expand-btn" type="button" title="Expand 3D View" aria-label="Expand 3D View">
+                <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2.5h3.5V6M6 13.5H2.5V10M13.5 2.5L9.2 6.8M2.5 13.5l4.3-4.3"/></svg>
+              </button>
+            </div>
+          </div>
+          <div id="armoury-preview-stage" class="armoury-preview-stage">
+            <canvas id="armoury-part-canvas"></canvas>
+            <div id="mini-loader-armoury-preview" class="mini-loader-pill inline" aria-live="polite">
+              <div class="mini-loader-row">
+                <span class="mini-loader-ring"></span>
+                <span class="mini-loader-label">Loading 3D...</span>
+                <span class="mini-loader-pct"></span>
+              </div>
+              <div class="mini-loader-bar-track"><div class="mini-loader-bar-fill"></div></div>
+            </div>
+          </div>
+          <div id="armoury-preview-controls" class="armoury-preview-controls">
+            <button id="armoury-preview-spin" class="armoury-pbtn active" style="display:none;" type="button">Auto Spin</button>
+            <button id="armoury-preview-reset" class="armoury-pbtn" style="display:none;" type="button">Reset Cam</button>
+            <button id="armoury-preview-axis" class="armoury-pbtn" style="display:none;" type="button">Axis (+Z)</button>
+            <button id="armoury-preview-fire" class="armoury-pbtn fire" type="button" style="display:none;">Test Fire</button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Dedicated Floating Bottom-Right 3D Viewport X-Ray Command Switch -->
+      <div id="armoury-xray-dock" class="armoury-xray-dock">
+        <button id="armoury-btn-xray" class="armoury-xray-switch" type="button" title="Toggle Armor &amp; Internal X-Ray Scan">
+          <span class="xray-sw-ico" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square">
+              <path d="M2 12s3.8-6 10-6 10 6 10 6-3.8 6-10 6-10-6-10-6z"/>
+              <circle cx="12" cy="12" r="3"/>
+              <line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/>
+            </svg>
+          </span>
+          <span class="xray-sw-lbl">X-RAY VIEW</span>
+          <span class="xray-sw-led" aria-hidden="true"></span>
+        </button>
+      </div>
+
+      <!-- Floating Interactive X-Ray Hover/Click Inspector Tooltip -->
+      <div id="xray-tooltip" class="xray-tooltip" role="tooltip"></div>
+
+      <!-- Full-Screen Blurred Armoury Loading Overlay (Single Percentage Loader) -->
+      <div id="armoury-loading-overlay" class="armoury-loading-overlay" aria-live="polite" aria-hidden="true">
+        <div class="armoury-loading-title">Armoury Loading</div>
+        <div id="armoury-loading-pct" class="armoury-loading-pct">0%</div>
+        <div class="armoury-loading-bar-wrap">
+          <div id="armoury-loading-bar-fill" class="armoury-loading-bar-fill"></div>
+        </div>
+        <div id="armoury-loading-sub" class="armoury-loading-sub">Preparing 3D modules...</div>
+      </div>
+    </section>
+
+    <!-- 2. TANK UPGRADE & LOADOUT MENU (LEFT DOCK KEEPING 3D TANK VISIBLE) -->
+    <section id="overlay-upgrade" class="upgrade-dock" aria-label="Tank Upgrade and Loadout">
+      <header class="ui-popup-topbar floating-3d-topbar">
+        <div class="overlay-title-group">
+          <span id="upgrade-tank-name" class="overlay-title">Vehicle Loadout</span>
+        </div>
+        <div class="ui-topbar-right">
+          <div class="ui-popup-econ" data-popup-econ></div>
+          <button class="ui-back-garage-btn" data-close-overlay type="button"><span>&larr; Garage</span><kbd class="ui-esc-chip">ESC</kbd></button>
+        </div>
+      </header>
+      <div class="upgrade-dock-inner">
+        <div id="upgrade-tabs" class="upgrade-tabs"></div>
+        <div id="upgrade-body" class="upgrade-body"></div>
+      </div>
+    </section>
+
+    <!-- 4. SOCIAL, CHAT & PLATOON OVERLAY -->
+    <section id="overlay-social" class="blitz-overlay ui-popup-shell" aria-label="Social, Chat and Platoon">
+      <div class="overlay-topbar ui-popup-topbar">
+        <div class="overlay-title-group">
+          <span class="overlay-title">Comms &amp; Platoon</span>
+          <div id="social-chat-tabs" class="overlay-tabs"></div>
+        </div>
+        <div class="ui-topbar-right">
+          <button class="ui-back-garage-btn" data-close-overlay type="button"><span>&larr; Garage</span><kbd class="ui-esc-chip">ESC</kbd></button>
+        </div>
+      </div>
+      <div id="social-layout" class="social-layout ui-popup-body"></div>
+    </section>
+
+    <!-- 5. STORE, MISSIONS, PROFILE & NEWS HUB OVERLAY -->
+    <section id="overlay-hub" class="blitz-overlay ui-popup-shell" aria-label="Armory, Missions and Profile">
+      <div class="overlay-topbar ui-popup-topbar">
+        <div class="overlay-title-group">
+          <span id="hub-title" class="overlay-title">Command Center</span>
+          <div id="hub-tabs" class="overlay-tabs"></div>
+        </div>
+        <div class="ui-topbar-right">
+          <div id="hub-topbar-econ" class="ui-popup-econ" data-popup-econ></div>
+          <button id="hub-acct-info-btn" class="acct-tac-icon-btn" type="button" aria-label="Account Information" title="Account Information">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true">
+              <line x1="12" y1="11" x2="12" y2="17"/>
+              <line x1="12" y1="7" x2="12.01" y2="7"/>
+            </svg>
+          </button>
+          <button id="hub-close-btn" class="ui-back-garage-btn" data-close-overlay type="button"><span>&larr; Garage</span><kbd class="ui-esc-chip">ESC</kbd></button>
+        </div>
+      </div>
+      <!-- Small Tactical Account Info Window (Opened via Info "i" button) -->
+      <div id="acct-info-popover" class="acct-info-popover" role="dialog" aria-label="Account Information" hidden>
+        <div class="acct-info-head">
+          <span class="acct-tac-kicker">// FIELD INTEL &bull; INFO</span>
+          <button id="acct-info-close-btn" class="acct-tac-mini-x" type="button" aria-label="Close Info">&times;</button>
+        </div>
+        <div id="acct-info-body" class="acct-info-body"></div>
+      </div>
+      <div id="hub-body" class="hub-body ui-popup-body"></div>
+    </section>
+
+    <!-- 5B. WIKI OVERLAY (DICTIONARY, RANKS, BADGES & TANK MASTERY) -->
+    <section id="overlay-wiki" class="blitz-overlay ui-popup-shell boa-wiki-shell" aria-label="Wiki — Game Dictionary">
+      <div class="overlay-topbar ui-popup-topbar wiki-topbar">
+        <div class="overlay-title-group">
+          <span class="overlay-title" style="letter-spacing:0.16em;">WIKI</span>
+          <div id="wiki-tabs" class="wiki-tabs">
+            <button class="wiki-tab active" data-wiki-tab="dict" type="button">DICTIONARY</button>
+            <button class="wiki-tab" data-wiki-tab="ranks" type="button">RANKS (16)</button>
+            <button class="wiki-tab" data-wiki-tab="badges" type="button">BADGES (36)</button>
+            <button class="wiki-tab" data-wiki-tab="mastery" type="button">MASTERY</button>
+          </div>
+        </div>
+        <div class="ui-topbar-right">
+          <button id="wiki-close-btn" class="acct-tac-icon-btn acct-tac-close-btn" data-close-overlay type="button" aria-label="Close Wiki">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="square">
+              <line x1="18" y1="6" x2="6" y2="18"/>
+              <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div id="wiki-body" class="hub-body ui-popup-body"></div>
+    </section>
+
+    <!-- 6. AMMO SELECTION MODE OVERLAY (HIGH-DETAIL 3D INSPECTOR + CATALOG) -->
+    <section id="overlay-ammo" class="blitz-overlay ui-popup-shell" aria-label="Ammo Selection Mode">
+      <div class="overlay-topbar ui-popup-topbar">
+        <div class="overlay-title-group">
+          <span class="overlay-title">Ordnance</span>
+          <button id="btn-ammo-back-loadout" class="nav-group-pill" type="button" title="Back to Full-Screen Ammo Loadout">&larr; Loadout</button>
+          <div class="nav-group-pills" role="navigation" aria-label="Loadout and Ordnance">
+            <button class="nav-group-pill active" type="button" data-quick-nav="ammo">Ammo</button>
+            <button class="nav-group-pill" type="button" data-quick-nav="armament">Armament</button>
+            <button class="nav-group-pill" type="button" data-quick-nav="consumables">Consumables</button>
+            <button class="nav-group-pill" type="button" data-quick-nav="smoke">Smoke</button>
+          </div>
+          <div id="ammo-cat-tabs" class="overlay-tabs"></div>
+        </div>
+        <div class="ui-topbar-right">
+          <button id="btn-goto-armament" class="ui-pill-btn amber" type="button" style="display:none;" aria-hidden="true">Armament</button>
+          <div class="ui-popup-econ" data-popup-econ></div>
+          <button class="ui-back-garage-btn" data-close-overlay type="button"><span>&larr; Garage</span><kbd class="ui-esc-chip">ESC</kbd></button>
+        </div>
+      </div>
+      <div class="ammo-mode-body">
+        <div class="ammo-catalog-col">
+          <div id="ammo-caliber-pills" class="ammo-filter-bar"></div>
+          <div id="ammo-catalog-list" class="ammo-catalog-list"></div>
+        </div>
+        <div class="ammo-stage-col">
+          <div id="ammo-3d-wrap" class="ammo-3d-wrap">
+            <canvas id="ammo-3d-canvas"></canvas>
+            <button id="btn-ammo-fs-exit" class="ui-btn amber fs-only-btn fs-exit-btn" type="button">&times; Exit Fullscreen</button>
+            <div class="ammo-stage-hud-top">
+              <div class="ammo-stage-title-box">
+                <div id="ammo-stage-kicker" class="ammo-stage-kicker">120MM ARMOR-PIERCING</div>
+                <h3 id="ammo-stage-name" class="ammo-stage-name">M829A4 APFSDS-T</h3>
+              </div>
+              <div id="ammo-tier-pills" class="ammo-tier-pills"></div>
+            </div>
+            <div class="ammo-stage-controls">
+              <span class="ammo-stage-hint">Free 360&deg;&times;360&deg; Drag &bull; Scroll to Zoom</span>
+              <div class="ammo-stage-btns">
+                <button id="btn-ammo-zoom-in" class="ui-btn fs-only-btn" type="button" style="padding:4px 10px;font-size:11px;">+ Zoom In</button>
+                <button id="btn-ammo-zoom-out" class="ui-btn fs-only-btn" type="button" style="padding:4px 10px;font-size:11px;">&minus; Zoom Out</button>
+                <button id="btn-ammo-disintegrate" class="ui-btn" type="button" style="padding:4px 10px;font-size:11px;display:none;">Disintegrate Sabot</button>
+                <button id="btn-ammo-autospin" class="ui-btn amber" type="button" style="padding:4px 9px;font-size:11px;">Auto-Spin: ON</button>
+                <button id="btn-ammo-reset-cam" class="ui-btn" type="button" style="padding:4px 9px;font-size:11px;">Reset View</button>
+                <button id="btn-ammo-fs" class="ui-btn amber fs-hide-when-open" type="button" style="padding:4px 10px;font-size:11px;">&#x26F6; Fullscreen</button>
+              </div>
+            </div>
+          </div>
+          <div id="ammo-spec-footer" class="ammo-spec-footer"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. ARMAMENT SELECTION MENU (SHELL COUNTS, FREE PLAIN DEFAULTS, LIVE COST) -->
+    <section id="overlay-armament" class="blitz-overlay ui-popup-shell" aria-label="Armament Selection">
+      <div class="overlay-topbar ui-popup-topbar">
+        <div class="overlay-title-group">
+          <span id="armament-title" class="overlay-title">Ordnance</span>
+          <div class="nav-group-pills" role="navigation" aria-label="Loadout and Ordnance">
+            <button class="nav-group-pill" type="button" data-quick-nav="ammo">Ammo</button>
+            <button class="nav-group-pill active" type="button" data-quick-nav="armament">Armament</button>
+            <button class="nav-group-pill" type="button" data-quick-nav="consumables">Consumables</button>
+            <button class="nav-group-pill" type="button" data-quick-nav="smoke">Smoke</button>
+          </div>
+          <div style="display:flex;gap:4px;">
+            <button id="arm-preset-free" class="overlay-tab" type="button">Free Stock</button>
+            <button id="arm-preset-ap" class="overlay-tab" type="button">AP Heavy</button>
+            <button id="arm-preset-bal" class="overlay-tab" type="button">Balanced</button>
+          </div>
+        </div>
+        <div class="ui-topbar-right">
+          <button id="btn-goto-ammo3d" class="ui-pill-btn" type="button" style="display:none;" aria-hidden="true">3D Ammo</button>
+          <div class="ui-popup-econ" data-popup-econ></div>
+          <button class="ui-back-garage-btn" data-close-overlay type="button"><span>&larr; Garage</span><kbd class="ui-esc-chip">ESC</kbd></button>
+        </div>
+      </div>
+      <div id="armament-body" class="armament-body ui-popup-body"></div>
+      <div id="armament-checkout-bar" class="armament-checkout-bar ui-popup-footer"></div>
+    </section>
+
+    <!-- 8. CONSUMABLES SELECTION & 3D PROVISION INSPECTOR OVERLAY (UNIFIED LEFT-LIST / RIGHT-3D) -->
+    <section id="overlay-consumables" class="blitz-overlay ui-popup-shell" aria-label="Consumables Selection">
+      <div class="overlay-topbar ui-popup-topbar">
+        <div class="overlay-title-group">
+          <span class="overlay-title">Ordnance</span>
+          <button id="btn-cons-back-loadout" class="nav-group-pill" type="button" title="Back to Full-Screen Consumables Loadout">&larr; Loadout</button>
+          <div class="nav-group-pills" role="navigation" aria-label="Loadout and Ordnance">
+            <button class="nav-group-pill" type="button" data-quick-nav="ammo">Ammo</button>
+            <button class="nav-group-pill" type="button" data-quick-nav="armament">Armament</button>
+            <button class="nav-group-pill active" type="button" data-quick-nav="consumables">Consumables</button>
+            <button class="nav-group-pill" type="button" data-quick-nav="smoke">Smoke</button>
+          </div>
+          <div id="cons-slot-tabs" class="overlay-tabs"></div>
+        </div>
+        <div class="ui-topbar-right">
+          <button id="btn-cons-open-loadout" class="ui-pill-btn" type="button" style="display:none;" aria-hidden="true">Loadout</button>
+          <div class="ui-popup-econ" data-popup-econ></div>
+          <button class="ui-back-garage-btn" data-close-overlay type="button"><span>&larr; Garage</span><kbd class="ui-esc-chip">ESC</kbd></button>
+        </div>
+      </div>
+      <div class="ammo-mode-body">
+        <div class="ammo-catalog-col">
+          <div id="cons-tier-filter-tabs" class="overlay-tabs" style="padding:10px 14px 6px;border-bottom:1px solid rgba(255,255,255,0.06);"></div>
+          <div id="cons-catalog-list" class="ammo-catalog-list"></div>
+        </div>
+        <div class="ammo-stage-col">
+          <div id="cons-3d-wrap" class="ammo-3d-wrap">
+            <canvas id="cons-3d-canvas"></canvas>
+            <button id="btn-cons-fs-exit" class="ui-btn amber fs-only-btn fs-exit-btn" type="button">&times; Exit Fullscreen</button>
+            <div class="ammo-stage-hud-top">
+              <div class="ammo-stage-title-box">
+                <div id="cons-stage-kicker" class="ammo-stage-kicker">STANDARD TIER &bull; ACTIVE</div>
+                <h3 id="cons-stage-name" class="ammo-stage-name">Small Repair Kit</h3>
+              </div>
+              <div id="cons-tier-pills" class="ammo-tier-pills"></div>
+            </div>
+            <div class="ammo-stage-controls">
+              <span class="ammo-stage-hint">Free 360&deg;&times;360&deg; Drag &bull; Scroll to Zoom</span>
+              <div class="ammo-stage-btns">
+                <button id="btn-cons-zoom-in" class="ui-btn fs-only-btn" type="button" style="padding:4px 10px;font-size:11px;">+ Zoom In</button>
+                <button id="btn-cons-zoom-out" class="ui-btn fs-only-btn" type="button" style="padding:4px 10px;font-size:11px;">&minus; Zoom Out</button>
+                <button id="btn-cons-autospin" class="ui-btn amber" type="button" style="padding:4px 9px;font-size:11px;">Auto-Spin: ON</button>
+                <button id="btn-cons-reset-cam" class="ui-btn" type="button" style="padding:4px 9px;font-size:11px;">Reset View</button>
+                <button id="btn-cons-fs" class="ui-btn amber fs-hide-when-open" type="button" style="padding:4px 10px;font-size:11px;">&#x26F6; Fullscreen</button>
+              </div>
+            </div>
+          </div>
+          <div id="cons-spec-footer" class="ammo-spec-footer"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. SMOKE SYSTEM MENU (5 SMOKE TYPES • ONLY 1 INSTALLED • UNIFIED LEFT-LIST / RIGHT-3D) -->
+    <section id="overlay-smoke" class="blitz-overlay ui-popup-shell" aria-label="Smoke Discharger Selection">
+      <div class="overlay-topbar ui-popup-topbar">
+        <div class="overlay-title-group">
+          <span class="overlay-title">Ordnance</span>
+          <div class="nav-group-pills" role="navigation" aria-label="Loadout and Ordnance">
+            <button class="nav-group-pill" type="button" data-quick-nav="ammo">Ammo</button>
+            <button class="nav-group-pill" type="button" data-quick-nav="armament">Armament</button>
+            <button class="nav-group-pill" type="button" data-quick-nav="consumables">Consumables</button>
+            <button class="nav-group-pill active" type="button" data-quick-nav="smoke">Smoke</button>
+          </div>
+          <span class="ammo-tier-pill active-3d" style="font-size:11px;">1 Active</span>
+        </div>
+        <div class="ui-topbar-right">
+          <button id="btn-smoke-open-loadout" class="ui-pill-btn" type="button" style="display:none;" aria-hidden="true">Loadout</button>
+          <div class="ui-popup-econ" data-popup-econ></div>
+          <button class="ui-back-garage-btn" data-close-overlay type="button"><span>&larr; Garage</span><kbd class="ui-esc-chip">ESC</kbd></button>
+        </div>
+      </div>
+      <div class="ammo-mode-body">
+        <div class="ammo-catalog-col">
+          <div style="padding:10px 14px 6px;border-bottom:1px solid rgba(255,255,255,0.06);font-family:var(--font-display);font-size:12px;letter-spacing:0.08em;text-transform:uppercase;color:var(--text-secondary);">
+            Select 1 Smoke Grenade Payload (5 Types)
+          </div>
+          <div id="smoke-catalog-list" class="ammo-catalog-list"></div>
+        </div>
+        <div class="ammo-stage-col">
+          <div id="smoke-3d-wrap" class="ammo-3d-wrap">
+            <canvas id="smoke-3d-canvas"></canvas>
+            <button id="btn-smoke-fs-exit" class="ui-btn amber fs-only-btn fs-exit-btn" type="button">&times; Exit Fullscreen</button>
+            <div class="ammo-stage-hud-top">
+              <div class="ammo-stage-title-box">
+                <div id="smoke-stage-kicker" class="ammo-stage-kicker">STANDARD SMOKE COUNTERMEASURE</div>
+                <h3 id="smoke-stage-name" class="ammo-stage-name">Default Smoke</h3>
+              </div>
+              <div id="smoke-tier-pills" class="ammo-tier-pills"></div>
+            </div>
+            <div class="ammo-stage-controls">
+              <span class="ammo-stage-hint">Free 360&deg;&times;360&deg; Drag &bull; Scroll to Zoom</span>
+              <div class="ammo-stage-btns">
+                <button id="btn-smoke-zoom-in" class="ui-btn fs-only-btn" type="button" style="padding:4px 10px;font-size:11px;">+ Zoom In</button>
+                <button id="btn-smoke-zoom-out" class="ui-btn fs-only-btn" type="button" style="padding:4px 10px;font-size:11px;">&minus; Zoom Out</button>
+                <button id="btn-smoke-plume" class="ui-btn" type="button" style="padding:4px 10px;font-size:11px;">Preview Cloud</button>
+                <button id="btn-smoke-autospin" class="ui-btn amber" type="button" style="padding:4px 9px;font-size:11px;">Auto-Spin: ON</button>
+                <button id="btn-smoke-reset-cam" class="ui-btn" type="button" style="padding:4px 9px;font-size:11px;">Reset View</button>
+                <button id="btn-smoke-fs" class="ui-btn amber fs-hide-when-open" type="button" style="padding:4px 10px;font-size:11px;">&#x26F6; Fullscreen</button>
+              </div>
+            </div>
+          </div>
+          <div id="smoke-spec-footer" class="ammo-spec-footer"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. FLOATING RIGHT STAT PANEL -->
+    <aside id="right-stat-panel" class="right-stat-panel metal-panel" aria-label="Vehicle Statistics">
+      <div class="stat-panel-header">
+        <div>
+          <div class="stat-panel-kicker">Vehicle Specs</div>
+          <div id="stat-tank-title" class="stat-panel-tank">M1A2 SEP V3</div>
+        </div>
+        <button id="btn-stat-collapse" class="stat-collapse-btn" type="button" title="Collapse / Expand Vehicle Specs">&minus;</button>
+      </div>
+      <div id="stat-list" class="stat-list"></div>
+    </aside>
+
+    <!-- BOTTOM HUD: 5. LOADOUT BAR + 4. VEHICLE CAROUSEL -->
+    <section class="bottom-hud">
+      <!-- 5. Floating Hero Nameplate + Loadout & Consumables Bar -->
+      <div class="loadout-wrap">
+        <div id="hero-nameplate" class="hero-nameplate" aria-label="Active Vehicle">
+          <span id="hero-np-flag" class="flag-badge" style="width:24px;height:16px;"></span>
+          <span id="hero-np-name" class="hero-nameplate-name">M1A2 ABRAMS</span>
+        </div>
+        <div id="loadout-popover" class="loadout-popover metal-panel"></div>
+        <div class="loadout-row loadout-bay-2pills">
+          <button id="loadout-ammo-pill" class="loadout-pill ammo-pill whole-clickable-pill" type="button" aria-label="Open Ammunition Loadout" title="Click anywhere to open Ammunition Loadout"></button>
+          <button id="loadout-cons-pill" class="loadout-pill cons-pill whole-clickable-pill" type="button" aria-label="Open Consumables Loadout" title="Click anywhere to open Consumables Loadout"></button>
+          <button id="loadout-smoke-circle" class="loadout-smoke-circle whole-clickable-pill" type="button" aria-label="Open Smoke Countermeasures" title="Smoke Countermeasures (Key T)"></button>
+        </div>
+        <!-- Keep hidden stub so legacy callers referencing #loadout-bar never crash -->
+        <div id="loadout-bar" style="display:none;" aria-hidden="true"></div>
+      </div>
+
+      <!-- 4. Bottom Vehicle Carousel (Primary Bottom Bar) -->
+      <div class="carousel-bar metal-panel">
+        <button id="carousel-prev" class="carousel-arrow left" type="button" aria-label="Previous Tank">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"/>
+          </svg>
+        </button>
+
+        <div id="carousel-track" class="carousel-track" role="listbox" aria-label="Tank Roster"></div>
+
+        <button id="carousel-next" class="carousel-arrow right" type="button" aria-label="Next Tank">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="9 18 15 12 9 6"/>
+          </svg>
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <!-- 3. SIMPLIFIED BATTLE SETUP & MATCH MODES OVERLAY (LEFT RAIL + MASSIVE 3D AERIAL MAP VIEW) -->
+  <div id="mode-modal-backdrop" class="modal-backdrop">
+    <div class="mode-modal metal-panel ui-popup-shell">
+      <div class="drawer-header ui-popup-topbar">
+        <span class="drawer-title overlay-title">Battle Setup &amp; Deployment</span>
+        <div class="ui-topbar-right">
+          <button id="mode-modal-close" class="ui-back-garage-btn" type="button" aria-label="Close battle setup"><span>&larr; Garage</span><kbd class="ui-esc-chip">ESC</kbd></button>
+        </div>
+      </div>
+      <div class="bsetup-shell ui-popup-body">
+        <nav id="bsetup-nav-rail" class="bsetup-nav" aria-label="Match Categories"></nav>
+        <div id="battle-setup-panel" class="bsetup-main"></div>
+      </div>
+      <div id="battle-setup-footer" class="bsetup-footer ui-popup-footer"></div>
+    </div>
+  </div>
+
+  <!-- SETTINGS & CUSTOM ASSET DROP-IN MODAL (TWO-PANE REDESIGN) -->
+  <div id="settings-modal-backdrop" class="modal-backdrop">
+    <div class="settings-modal ui-popup-shell" role="dialog" aria-modal="true" aria-label="Settings">
+      <div class="drawer-header ui-popup-topbar">
+        <div class="settings-header-meta overlay-title-group">
+          <span class="drawer-title overlay-title">Settings</span>
+          <span id="settings-header-sub" class="settings-header-sub">Live Graphics, Audio &amp; Controls</span>
+        </div>
+        <div class="ui-topbar-right">
+          <button id="settings-close" class="ui-back-garage-btn" type="button" aria-label="Close settings"><span>&larr; Garage</span><kbd class="ui-esc-chip">ESC</kbd></button>
+        </div>
+      </div>
+      <div class="settings-shell ui-popup-body">
+        <nav class="settings-nav" aria-label="Settings categories">
+          <button class="settings-nav-btn active" type="button" data-settings-tab="graphics">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="12" rx="2"/>
+              <path d="M8 20h8M12 16v4M7 11l3-3 3 3 4-4"/>
+            </svg>
+            <span>Graphics</span>
+          </button>
+          <button class="settings-nav-btn" type="button" data-settings-tab="audio">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 3 9 3 15 6 15 11 19 11 5"/>
+              <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>
+            </svg>
+            <span>Audio</span>
+          </button>
+          <button class="settings-nav-btn" type="button" data-settings-tab="controls">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="7"/>
+              <circle cx="12" cy="12" r="2"/>
+              <path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>
+            </svg>
+            <span>Controls &amp; Optics</span>
+          </button>
+          <button class="settings-nav-btn" type="button" data-settings-tab="assets">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/>
+              <path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/>
+            </svg>
+            <span>Assets &amp; Storage</span>
+          </button>
+          <button id="settings-nav-dev" class="settings-nav-btn settings-nav-dev" type="button" data-settings-tab="developer" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="square" aria-hidden="true">
+              <polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>
+            </svg>
+            <span>Developer</span>
+          </button>
+        </nav>
+
+        <div class="settings-pane">
+          <!-- TAB 1: GRAPHICS -->
+          <section id="settings-panel-graphics" class="settings-tab-panel active" data-settings-panel="graphics">
+            <div class="settings-card">
+              <div class="settings-card-head">
+                <span class="settings-card-title">Master Preset (Live)</span>
+                <span id="gfx-custom-badge" class="gfx-custom-badge">Custom</span>
+              </div>
+              <div class="gfx-master-pills" role="group" aria-label="Master graphics preset">
+                <button class="gfx-master-btn" type="button" data-gfx-master="extra_low">Ex Low</button>
+                <button class="gfx-master-btn" type="button" data-gfx-master="low">Low</button>
+                <button class="gfx-master-btn" type="button" data-gfx-master="medium">Med</button>
+                <button class="gfx-master-btn active" type="button" data-gfx-master="high">High</button>
+                <button class="gfx-master-btn" type="button" data-gfx-master="ultra">Ultra</button>
+              </div>
+              <div class="gfx-load-wrap">
+                <div class="gfx-load-meta">
+                  <span>Estimated GPU Load</span>
+                  <strong id="gfx-gpu-load-text">High · 75%</strong>
+                </div>
+                <div class="gfx-load-track">
+                  <div id="gfx-gpu-load-fill" class="gfx-load-fill"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="gfx-cat-list">
+              <div class="gfx-cat-row" data-gfx-row="scenery">
+                <div class="gfx-cat-top">
+                  <span class="gfx-cat-name">Scenery &amp; Terrain</span>
+                  <div class="gfx-seg-group" role="group" aria-label="Scenery and Terrain quality">
+                    <button class="gfx-seg-btn" type="button" data-gfx-cat="scenery" data-gfx-tier="extra_low">Ex Low</button>
+                    <button class="gfx-seg-btn" type="button" data-gfx-cat="scenery" data-gfx-tier="low">Low</button>
+                    <button class="gfx-seg-btn" type="button" data-gfx-cat="scenery" data-gfx-tier="medium">Med</button>
+                    <button class="gfx-seg-btn active" type="button" data-gfx-cat="scenery" data-gfx-tier="high">High</button>
+                    <button class="gfx-seg-btn" type="button" data-gfx-cat="scenery" data-gfx-tier="ultra">Ultra</button>
+                  </div>
+                </div>
+                <div id="gfx-desc-scenery" class="gfx-cat-summary">1024px ground PBR, fractal foliage canopies, 215m facade detail &amp; 120m spatial chunks.</div>
+              </div>
+
+              <div class="gfx-cat-row" data-gfx-row="lighting">
+                <div class="gfx-cat-top">
+                  <span class="gfx-cat-name">Lighting &amp; Shadows</span>
+                  <div class="gfx-seg-group" role="group" aria-label="Lighting and Shadows quality">
+                    <button class="gfx-seg-btn" type="button" data-gfx-cat="lighting" data-gfx-tier="extra_low">Ex Low</button>
+                    <button class="gfx-seg-btn" type="button" data-gfx-cat="lighting" data-gfx-tier="low">Low</button>
+                    <button class="gfx-seg-btn" type="button" data-gfx-cat="lighting" data-gfx-tier="medium">Med</button>
+                    <button class="gfx-seg-btn active" type="button" data-gfx-cat="lighting" data-gfx-tier="high">High</button>
+                    <button class="gfx-seg-btn" type="button" data-gfx-cat="lighting" data-gfx-tier="ultra">Ultra</button>
+                  </div>
+                </div>
+                <div id="gfx-desc-lighting" class="gfx-cat-summary">2048px sunlit PCF shadow maps, volumetric hangar sunbeams &amp; rim lighting.</div>
+              </div>
+
+              <div class="gfx-cat-row" data-gfx-row="atmosphere">
+                <div class="gfx-cat-top">
+                  <span class="gfx-cat-name">Sky &amp; Atmosphere</span>
+                  <div class="gfx-seg-group" role="group" aria-label="Sky and Atmosphere quality">
+                    <button class="gfx-seg-btn" type="button" data-gfx-cat="atmosphere" data-gfx-tier="extra_low">Ex Low</button>
+                    <button class="gfx-seg-btn" type="button" data-gfx-cat="atmosphere" data-gfx-tier="low">Low</button>
+                    <button class="gfx-seg-btn" type="button" data-gfx-cat="atmosphere" data-gfx-tier="medium">Med</button>
+                    <button class="gfx-seg-btn active" type="button" data-gfx-cat="atmosphere" data-gfx-tier="high">High</button>
+                    <button class="gfx-seg-btn" type="button" data-gfx-cat="atmosphere" data-gfx-tier="ultra">Ultra</button>
+                  </div>
+                </div>
+                <div id="gfx-desc-atmosphere" class="gfx-cat-summary">4-octave volumetric clouds, Rayleigh/Mie scattering, aerial fog &amp; ambient dust motes.</div>
+              </div>
+
+              <div class="gfx-cat-row" data-gfx-row="vfx">
+                <div class="gfx-cat-top">
+                  <span class="gfx-cat-name">Bullets &amp; VFX</span>
+                  <div class="gfx-seg-group" role="group" aria-label="Bullets and VFX quality">
+                    <button class="gfx-seg-btn" type="button" data-gfx-cat="vfx" data-gfx-tier="extra_low">Ex Low</button>
+                    <button class="gfx-seg-btn" type="button" data-gfx-cat="vfx" data-gfx-tier="low">Low</button>
+                    <button class="gfx-seg-btn" type="button" data-gfx-cat="vfx" data-gfx-tier="medium">Med</button>
+                    <button class="gfx-seg-btn active" type="button" data-gfx-cat="vfx" data-gfx-tier="high">High</button>
+                    <button class="gfx-seg-btn" type="button" data-gfx-cat="vfx" data-gfx-tier="ultra">Ultra</button>
+                  </div>
+                </div>
+                <div id="gfx-desc-vfx" class="gfx-cat-summary">Half-res selective bloom, glowing tracers, rich debris bursts &amp; 96-decal PBR armor pool.</div>
+              </div>
+            </div>
+
+            <div class="settings-card">
+              <div class="settings-card-head">
+                <span class="settings-card-title">Hangar Background</span>
+                <span id="hangar-bg-badge" class="gfx-master-badge">Field Camp</span>
+              </div>
+              <div class="gfx-cat-row" style="margin-top:2px;">
+                <span class="gfx-cat-name">Environment</span>
+                <div class="gfx-seg-group" role="group" aria-label="Hangar Background">
+                  <button class="gfx-seg-btn active" type="button" data-hangar-bg="field_camp">Field Camp</button>
+                  <button class="gfx-seg-btn" type="button" data-hangar-bg="plain_ground">Plain Ground</button>
+                </div>
+              </div>
+              <div id="hangar-bg-desc" class="gfx-cat-summary">Armored forward maintenance motorpool &amp; forest camp.</div>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <label for="opt-tank-textures">Tank Surface Textures</label>
+                <small>Disable procedural PBR surface textures on tanks to reduce GPU/VRAM load while keeping exact 3D tank geometry</small>
+              </div>
+              <label class="settings-switch">
+                <input id="opt-tank-textures" type="checkbox" checked />
+              </label>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <label for="opt-show-fps">Show FPS Counter</label>
+                <small>Display live frame rate &amp; frame time overlay in Hangar, Armoury, and Battle</small>
+              </div>
+              <label class="settings-switch">
+                <input id="opt-show-fps" type="checkbox" />
+              </label>
+            </div>
+          </section>
+
+          <!-- TAB 2: AUDIO -->
+          <section id="settings-panel-audio" class="settings-tab-panel" data-settings-panel="audio">
+            <div class="settings-card">
+              <div class="settings-card-head">
+                <span class="settings-card-title">Procedural Web Audio</span>
+                <label style="font-size:12px;display:inline-flex;align-items:center;gap:8px;cursor:pointer;color:#cbd5e1;font-weight:600;">
+                  <span>Mute All</span>
+                  <span class="settings-switch"><input id="opt-audio-mute" type="checkbox" /></span>
+                </label>
+              </div>
+              <div class="settings-audio-row">
+                <div class="settings-audio-head">
+                  <label for="opt-vol-master">Master Volume</label>
+                  <span id="opt-vol-master-val" class="settings-audio-val">70%</span>
+                </div>
+                <input id="opt-vol-master" type="range" min="0" max="1" step="0.05" value="0.7" />
+              </div>
+              <div class="settings-audio-row">
+                <div class="settings-audio-head">
+                  <label for="opt-vol-amb">Ambience &amp; Engine</label>
+                  <span id="opt-vol-amb-val" class="settings-audio-val">55%</span>
+                </div>
+                <input id="opt-vol-amb" type="range" min="0" max="1" step="0.05" value="0.55" />
+              </div>
+              <div class="settings-audio-row">
+                <div class="settings-audio-head">
+                  <label for="opt-vol-sfx">SFX, Cannons &amp; Impacts</label>
+                  <span id="opt-vol-sfx-val" class="settings-audio-val">85%</span>
+                </div>
+                <input id="opt-vol-sfx" type="range" min="0" max="1" step="0.05" value="0.85" />
+              </div>
+            </div>
+          </section>
+
+          <!-- TAB 3: CONTROLS & OPTICS -->
+          <section id="settings-panel-controls" class="settings-tab-panel" data-settings-panel="controls">
+            <div class="setting-row">
+              <div>
+                <label for="opt-autorotate">Turntable Auto-Orbit</label>
+                <small>Slowly pans Hangar camera around your active tank when idle</small>
+              </div>
+              <label class="settings-switch">
+                <input id="opt-autorotate" type="checkbox" />
+              </label>
+            </div>
+            <div class="setting-row">
+              <div>
+                <label for="opt-auto-nvd">Auto-NVD in Low Light</label>
+                <small>Automatically switch screen-capable sights to NVD during dusk or overcast</small>
+              </div>
+              <label class="settings-switch">
+                <input id="opt-auto-nvd" type="checkbox" />
+              </label>
+            </div>
+            <div class="setting-row">
+              <div>
+                <label for="opt-show-zoom-btns">Show Zoom + / - Buttons</label>
+                <small>Display dedicated magnification step buttons inside Gunner Zoom HUD</small>
+              </div>
+              <label class="settings-switch">
+                <input id="opt-show-zoom-btns" type="checkbox" checked />
+              </label>
+            </div>
+            <div class="setting-row">
+              <div>
+                <label for="opt-turret-joy">Manual Turret Joystick</label>
+                <small>Optional on-screen virtual stick for manual turret yaw and elevation</small>
+              </div>
+              <label class="settings-switch">
+                <input id="opt-turret-joy" type="checkbox" />
+              </label>
+            </div>
+            <div class="setting-row">
+              <div>
+                <label>Reset Camera View</label>
+                <small>Re-center Hangar orbit camera smoothly onto your active vehicle</small>
+              </div>
+              <button id="btn-reset-camera" class="settings-pill-btn" type="button">Reset Camera</button>
+            </div>
+          </section>
+
+          <!-- TAB 4: ASSETS & STORAGE -->
+          <section id="settings-panel-assets" class="settings-tab-panel" data-settings-panel="assets">
+            <div class="settings-card">
+              <div class="settings-card-head">
+                <span class="settings-card-title">Custom 3D Model &amp; Scenery Drop-In</span>
+              </div>
+              <div class="drawer-card-sub" style="margin-bottom:2px;line-height:1.45;">
+                Preview your own <code>.glb</code> / <code>.gltf</code> tank or custom hangar scenery right away, or wire URLs into <code>TANK_ROSTER</code> / <code>SCENERY_CONFIG</code>.
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <label class="settings-pill-btn amber">
+                  Load Tank .GLB
+                  <input id="input-custom-tank" type="file" accept=".glb,.gltf" hidden />
+                </label>
+                <label class="settings-pill-btn">
+                  Load Scenery .GLB
+                  <input id="input-custom-scenery" type="file" accept=".glb,.gltf" hidden />
+                </label>
+                <button id="btn-reset-scene" class="settings-pill-btn" type="button">Restore Default Hangar</button>
+              </div>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <label>Support &amp; Local Backup</label>
+                <small>Quick controls guide, bug report generator, export/import save JSON, or clear local cache</small>
+              </div>
+              <button id="btn-open-support-settings" class="settings-pill-btn" type="button">Open Support</button>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <label>STORM Dynamics Server Diagnostics</label>
+                <small id="settings-diag-status">Check GET connectivity, HTTP status, CORS, or Apps Script redirects</small>
+              </div>
+              <button id="btn-settings-test-server" class="settings-pill-btn" type="button">Test Server</button>
+            </div>
+
+            <div class="settings-card" id="dev-signin-card">
+              <div class="settings-card-head">
+                <span class="settings-card-title">Developer Sign In</span>
+                <span id="dev-signin-status" class="dev-signin-status"></span>
+              </div>
+              <div class="drawer-card-sub" style="margin-bottom:6px;line-height:1.4;">
+                Verified through the STORM Dynamics backend. Unlocks Developer Mode only when the server returns <code>role: &quot;dev&quot;</code>.
+              </div>
+              <form id="dev-signin-form" class="dev-signin-form" autocomplete="off">
+                <input id="dev-signin-handle" class="storm-input" type="text" placeholder="Username" autocomplete="off" />
+                <input id="dev-signin-password" class="storm-input" type="password" placeholder="Password" autocomplete="off" />
+                <button id="btn-dev-signin-submit" class="settings-pill-btn amber" type="submit">Verify</button>
+              </form>
+            </div>
+
+            <div class="danger-zone-strip">
+              <div>
+                <div class="danger-zone-title">Danger Zone &bull; Reset Saved Loadouts</div>
+                <div class="danger-zone-sub">Clear saved modular armor, cannons, secondary weapons, tracks &amp; camo for all tanks.</div>
+              </div>
+              <button id="btn-reset-loadouts" class="storm-danger-btn" type="button">Reset Saved Loadouts</button>
+            </div>
+          </section>
+
+          <!-- TAB 5: DEVELOPER TREASURY (STRICTLY VISIBLE ONLY FOR DEV.HL8006) -->
+          <section id="settings-panel-developer" class="settings-tab-panel" data-settings-panel="developer">
+            <div class="settings-card">
+              <div class="settings-card-head">
+                <span class="settings-card-title">DEV.HL8006 // INFINITE TREASURY GRANT</span>
+                <span class="acct-role-chip dev">DEV ONLY</span>
+              </div>
+              <p class="drawer-card-sub" style="margin:0 0 12px;line-height:1.45;">
+                Authorized developer currency mint. Grants Silver Credits or Gold Coins infinitely to your active account.
+              </p>
+              <div style="display:flex;flex-direction:column;gap:12px;">
+                <div>
+                  <span class="acct-tac-kicker" style="display:block;margin-bottom:6px;">SILVER CREDITS</span>
+                  <div class="dev-grant-grid">
+                    <button class="acct-tac-btn" type="button" data-dev-add-silver="100000">+100,000 Silver</button>
+                    <button class="acct-tac-btn" type="button" data-dev-add-silver="1000000">+1,000,000 Silver</button>
+                    <button class="acct-tac-btn primary" type="button" data-dev-add-silver="10000000">+10,000,000 Silver</button>
+                  </div>
+                </div>
+                <div>
+                  <span class="acct-tac-kicker" style="display:block;margin-bottom:6px;">GOLD COINS</span>
+                  <div class="dev-grant-grid">
+                    <button class="acct-tac-btn" type="button" data-dev-add-gold="1000">+1,000 Gold</button>
+                    <button class="acct-tac-btn" type="button" data-dev-add-gold="10000">+10,000 Gold</button>
+                    <button class="acct-tac-btn primary" type="button" data-dev-add-gold="100000">+100,000 Gold</button>
+                  </div>
+                </div>
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:10px;border-top:1px solid rgba(164,178,164,0.18);">
+                  <div>
+                    <div style="font-family:var(--font-display);font-size:13px;font-weight:800;letter-spacing:0.06em;color:#f4f7f5;">INFINITE ECONOMY MODE (&infin;)</div>
+                    <div style="font-size:11px;color:#8f9e95;">Bypass all Silver &amp; Gold costs across Store and Armoury</div>
+                  </div>
+                  <button id="btn-settings-dev-inf" class="acct-tac-btn" type="button">OFF</button>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Feedback -->
+  <div id="hud-toast" class="hud-toast metal-panel"></div>
+
+  <!-- BATTLE MODE HUD (WORLD OF TANKS COMPACT COMBAT INTERFACE) -->
+  <div id="battle-hud" aria-label="Battle Mode HUD">
+    <div id="battle-sniper-mask">
+      <!-- SCREEN Mode Surround (Chunky Armored MFD Bezel: M1A2 / Type 99A / Leopard 2A7 / Challenger 2 / T-90A) -->
+      <div class="optic-screen-wrap">
+        <div id="optic-screen-frame" class="optic-screen-frame" data-theme="m1a2_mfd"></div>
+        <div id="optic-screen-glass" class="optic-screen-glass"></div>
+        <svg id="optic-mfd-grid" class="optic-mfd-grid" viewBox="0 0 1000 600" preserveAspectRatio="none" fill="none" aria-hidden="true">
+          <g stroke="rgba(110, 231, 183, 0.42)" stroke-width="1">
+            <!-- Outer tactical frame brackets -->
+            <path d="M 48 64 L 48 42 L 76 42 M 952 64 L 952 42 L 924 42 M 48 536 L 48 558 L 76 558 M 952 536 L 952 558 L 924 558" stroke-width="1.6"/>
+            <!-- Horizontal mil-dot azimuth scale -->
+            <line x1="160" y1="300" x2="430" y2="300" stroke-dasharray="3 9"/>
+            <line x1="570" y1="300" x2="840" y2="300" stroke-dasharray="3 9"/>
+            <line x1="250" y1="292" x2="250" y2="308"/><line x1="340" y1="294" x2="340" y2="306"/>
+            <line x1="660" y1="294" x2="660" y2="306"/><line x1="750" y1="292" x2="750" y2="308"/>
+            <!-- Vertical ballistic elevation stadia ticks -->
+            <line x1="486" y1="355" x2="514" y2="355"/><line x1="490" y1="400" x2="510" y2="400"/>
+            <line x1="493" y1="445" x2="507" y2="445"/><line x1="496" y1="490" x2="504" y2="490"/>
+            <!-- Pitch ladder side scales -->
+            <line x1="130" y1="180" x2="146" y2="180"/><line x1="130" y1="240" x2="142" y2="240"/>
+            <line x1="130" y1="360" x2="142" y2="360"/><line x1="130" y1="420" x2="146" y2="420"/>
+            <line x1="854" y1="180" x2="870" y2="180"/><line x1="858" y1="240" x2="870" y2="240"/>
+            <line x1="858" y1="360" x2="870" y2="360"/><line x1="854" y1="420" x2="870" y2="420"/>
+          </g>
+        </svg>
+        <div class="optic-scan-tear"></div>
+        <div class="optic-blackout"><div class="optic-blackout-tag">OPTIC SIGNAL LOST · BACKUP REQUIRED</div></div>
+      </div>
+      <!-- OPTIC Mode Traditional Engraved Glass Ocular + Procedural Multi-Stage Laminated Glass Cracks -->
+      <div id="optic-direct-wrap" class="optic-direct-wrap">
+        <svg id="optic-traditional-svg" class="optic-traditional-svg" viewBox="0 0 400 400" fill="none" aria-hidden="true"></svg>
+        <div id="optic-crack-layer" class="optic-crack-layer" aria-hidden="true"></div>
+      </div>
+    </div>
+
+    <!-- LEFT PHYSICAL MFD BEZEL BUTTON BANK (3 Large Tactile Push-Buttons: ZOOM IN / ZOOM OUT / NO HUD) -->
+    <div id="optic-bezel-left" class="optic-bezel-bank left" aria-label="MFD Left Bezel Controls">
+      <div class="mfd-phys-row">
+        <button id="mfd-btn-l1" class="mfd-phys-btn" type="button" title="Increase Magnification toward 16.0× (+)">
+          <span class="mfd-btn-led"></span>
+          <span class="mfd-btn-cap">ZOOM IN</span>
+          <span class="mfd-btn-sub">3.0×</span>
+        </button>
+        <span id="mfd-tag-l1" class="mfd-lcd-tag">3.0×</span>
+      </div>
+      <div class="mfd-phys-row">
+        <button id="mfd-btn-l2" class="mfd-phys-btn" type="button" title="Decrease Magnification (−)">
+          <span class="mfd-btn-led"></span>
+          <span class="mfd-btn-cap">ZOOM OUT</span>
+          <span class="mfd-btn-sub">WIDE</span>
+        </button>
+        <span id="mfd-tag-l2" class="mfd-lcd-tag dim">STEP −</span>
+      </div>
+      <div class="mfd-phys-row">
+        <button id="mfd-btn-l3" class="mfd-phys-btn" type="button" title="Toggle Clean No-HUD Screen View (Key H)">
+          <span class="mfd-btn-led"></span>
+          <span class="mfd-btn-cap">NO HUD</span>
+          <span class="mfd-btn-sub">OFF · H</span>
+        </button>
+        <span id="mfd-tag-l3" class="mfd-lcd-tag dim">HUD ON</span>
+      </div>
+    </div>
+
+    <!-- RIGHT PHYSICAL MFD BEZEL BUTTON BANK (3 Large Tactile Push-Buttons: NIGHT VIEW / THERMAL / B&W) -->
+    <div id="optic-bezel-right" class="optic-bezel-bank right" aria-label="MFD Right Bezel Controls">
+      <div class="mfd-phys-row">
+        <button id="mfd-btn-r1" class="mfd-phys-btn" type="button" title="Toggle Phosphor Green Night Vision (DAY / NIGHT VIEW)">
+          <span class="mfd-btn-led"></span>
+          <span class="mfd-btn-cap">NIGHT VIEW</span>
+          <span class="mfd-btn-sub">OFF</span>
+        </button>
+        <span id="mfd-tag-r1" class="mfd-lcd-tag dim">NVD OFF</span>
+      </div>
+      <div class="mfd-phys-row">
+        <button id="mfd-btn-r2" class="mfd-phys-btn" type="button" title="Toggle FLIR Thermal Imaging (DAY / THERMAL)">
+          <span class="mfd-btn-led"></span>
+          <span class="mfd-btn-cap">THERMAL</span>
+          <span class="mfd-btn-sub">OFF</span>
+        </button>
+        <span id="mfd-tag-r2" class="mfd-lcd-tag dim">FLIR OFF</span>
+      </div>
+      <div class="mfd-phys-row">
+        <button id="mfd-btn-r3" class="mfd-phys-btn" type="button" title="Toggle High-Contrast Monochrome Optical Feed (DAY / B&amp;W)">
+          <span class="mfd-btn-led"></span>
+          <span class="mfd-btn-cap">B&amp;W</span>
+          <span class="mfd-btn-sub">OFF</span>
+        </button>
+        <span id="mfd-tag-r3" class="mfd-lcd-tag dim">MONO OFF</span>
+      </div>
+    </div>
+
+    <!-- BOTTOM MFD BEZEL STATUS & SOFT-KEY STRIP -->
+    <div id="optic-mfd-console" class="optic-mfd-console">
+      <span class="optic-mfd-led"></span>
+      <span id="optic-mfd-title">GPS / CITV MFD</span>
+      <button type="button" class="optic-mfd-key lit" id="optic-mfd-sensor-key" title="Cycle Sensor (N)">DAY</button>
+      <button type="button" class="optic-mfd-key" id="optic-mfd-zoom-key" title="Step Magnification (+)">3.0×</button>
+      <button type="button" class="optic-mfd-key lit" id="optic-mfd-lrf-key" title="Laser Rangefinder Status">LRF</button>
+      <button type="button" class="optic-mfd-key lit" id="optic-mfd-stab-key" title="Switch to Direct Glass Optic (V)">OPTIC (V)</button>
+    </div>
+
+    <!-- Far Top-Left: Zone Tag + Zoom Sight Switcher + Compact Allies Roster (F3 toggles hidden Telemetry Drawer silently) -->
+    <div class="battle-tl-cluster">
+      <div class="battle-tl-bar">
+        <span id="bh-zone" class="battle-zone-tag">BATTLEFIELD</span>
+      </div>
+
+      <!-- Compact Per-Tank Gunner Sight Switcher (Visible Only During Zoom) -->
+      <div id="bh-optic-switcher" aria-label="Gunner Sight Controls">
+        <div class="optic-sw-head">
+          <span id="optic-sw-name">GPS / CITV MFD</span>
+          <span class="optic-key-hint">V / N</span>
+        </div>
+        <div class="optic-sw-row">
+          <button id="btn-optic-mode-screen" class="optic-sw-btn" type="button">SCREEN</button>
+          <button id="btn-optic-mode-optic" class="optic-sw-btn" type="button">OPTIC</button>
+        </div>
+        <div id="optic-sw-sensors" class="optic-sw-row">
+          <button id="btn-optic-sensor-day" class="optic-sw-btn" type="button">DAY</button>
+          <button id="btn-optic-sensor-therm" class="optic-sw-btn" type="button">THERM</button>
+          <button id="btn-optic-sensor-nvd" class="optic-sw-btn" type="button">NVD</button>
+        </div>
+        <div class="optic-zoom-row">
+          <button id="btn-zoom-out" class="optic-sw-btn optic-zoom-step" type="button" title="Zoom Out (-)">ZOOM −</button>
+          <span id="optic-zoom-readout" class="optic-zoom-readout optic-zoom-step">3.0×</span>
+          <button id="btn-zoom-in" class="optic-sw-btn optic-zoom-step" type="button" title="Zoom In (+)">ZOOM +</button>
+          <button id="btn-optic-joy-toggle" class="optic-sw-btn" type="button" title="Toggle Manual Turret Joystick">JOY</button>
+        </div>
+      </div>
+
+      <!-- Collapsible F3 Telemetry & Debug Popover (Hidden by Default) -->
+      <div id="bh-debug-drawer" class="battle-debug-drawer metal-panel" aria-label="Telemetry & Debug">
+        <div class="battle-debug-head">
+          <span id="bh-map-title">Map 1 · European Forest</span>
+          <span id="bh-coords" class="battle-debug-coords">X 0 · Z 0 · H 0.0m</span>
+        </div>
+        <div class="battle-lod-row" style="flex-direction:column;gap:2px;font-size:11px;line-height:1.35;">
+          <div style="display:flex;justify-content:space-between;">
+            <span>Map: <strong id="dbg-active-map" style="color:#fbbf24;">map1</strong></span>
+            <span>Tier: <strong id="dbg-quality-tier" style="color:#38bdf8;">High</strong></span>
+          </div>
+          <div style="display:flex;justify-content:space-between;">
+            <span>≤100m: <strong id="dbg-within-100m" style="color:#4ade80;">0</strong></span>
+            <span>&gt;100m LOD: <strong id="dbg-outside-100m" style="color:#cbd5e1;">0</strong></span>
+          </div>
+          <div style="display:flex;justify-content:space-between;">
+            <span>Trees: <strong id="dbg-tree-count" style="color:#86efac;">0</strong></span>
+            <span>Bush/Grass: <strong id="dbg-bush-grass-count" style="color:#a7f3d0;">0</strong></span>
+          </div>
+          <div style="display:flex;justify-content:space-between;">
+            <span>Player: <strong id="dbg-player-spawn" style="color:#7dd3fc;">(0,0)</strong></span>
+            <span>Enemy: <strong id="dbg-enemy-spawn" style="color:#fca5a5;">(0,0)</strong></span>
+          </div>
+          <div style="display:flex;justify-content:space-between;border-top:1px solid rgba(166,182,202,0.16);padding-top:3px;margin-top:2px;">
+            <span>Hero Tier: <strong id="dbg-player-tank-tier" style="color:#fbbf24;">High</strong></span>
+            <span>AI Max: <strong id="dbg-ai-max-tier" style="color:#93c5fd;">Med</strong></span>
+          </div>
+          <div style="display:flex;justify-content:space-between;">
+            <span>Near Hz: <strong id="dbg-near-hz" style="color:#4ade80;">60Hz (0)</strong></span>
+            <span>Mid Hz: <strong id="dbg-mid-hz" style="color:#fde68a;">15Hz (0)</strong></span>
+          </div>
+          <div style="display:flex;justify-content:space-between;">
+            <span>Far Hz: <strong id="dbg-far-hz" style="color:#cbd5e1;">6Hz (0)</strong></span>
+            <span>AI Tiers: <strong id="dbg-ai-tier-mix" style="color:#c4b5fd;">-</strong></span>
+          </div>
+          <div style="display:flex;justify-content:space-between;border-top:1px solid rgba(166,182,202,0.16);padding-top:3px;margin-top:2px;">
+            <span>Tracks L/R: <strong id="dbg-track-speeds" style="color:#34d399;">0.0 / 0.0</strong></span>
+            <span>Anim: <strong id="dbg-track-active" style="color:#fbbf24;">0/0 (200m)</strong></span>
+          </div>
+          <div style="display:flex;justify-content:space-between;">
+            <span>Frustum: <strong id="dbg-frustum-tanks" style="color:#38bdf8;">1/1 (ON)</strong></span>
+            <span>Culled: <strong id="dbg-frustum-culled" style="color:#94a3b8;">0</strong></span>
+          </div>
+          <div style="display:flex;justify-content:space-between;">
+            <span>Culled Layers: <strong id="dbg-culled-layers" style="color:#fbbf24;">0</strong></span>
+            <span>Restock CD: <strong id="dbg-restock-cd" style="color:#4ade80;">READY</strong></span>
+          </div>
+          <div style="display:flex;justify-content:space-between;border-top:1px solid rgba(166,182,202,0.16);padding-top:3px;margin-top:2px;">
+            <span>Draw Calls: <strong id="dbg-draw-calls" style="color:#4ade80;">0</strong></span>
+            <span>Frame: <strong id="dbg-frame-ms" style="color:#fbbf24;">16.7 ms (60 FPS)</strong></span>
+          </div>
+          <div style="display:flex;justify-content:space-between;">
+            <span>Last Spike: <strong id="dbg-last-spike" style="color:#4ade80;">None (&lt;45ms)</strong></span>
+            <span>Max 5s: <strong id="dbg-max-5s" style="color:#94a3b8;">0.0 ms</strong></span>
+          </div>
+          <div style="display:flex;justify-content:space-between;">
+            <span>WebGL Ctx: <strong id="dbg-webgl-ctx" style="color:#38bdf8;">1</strong></span>
+            <span>VRAM G/T: <strong id="dbg-vram-geos" style="color:#94a3b8;">0 / 0</strong></span>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;border-top:1px solid rgba(166,182,202,0.16);padding-top:4px;margin-top:3px;">
+            <button id="dbg-btn-telemetry" type="button" style="padding:2px 7px;font-size:10px;font-weight:700;letter-spacing:0.04em;background:#1e293b;color:#e2e8f0;border:1px solid rgba(148,163,184,0.35);cursor:pointer;">REC TELEMETRY</button>
+            <strong id="dbg-telemetry-status" style="color:#94a3b8;font-size:10px;">IDLE</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- Compact Allies Roster Strip -->
+      <div id="bh-roster-allies" class="battle-roster-strip ally" aria-label="Allied Vehicles"></div>
+    </div>
+
+    <!-- Top-Center Team Score Strip (Timer Strictly Centered + On-Demand Match Details Toggle) -->
+    <div id="bh-score-strip" class="battle-score-strip" aria-label="Team Score Strip">
+      <div class="score-team-side ally">
+        <span class="score-team-label ally">ALLIES</span>
+        <div id="bh-ally-pips" class="score-pips"></div>
+      </div>
+      <div class="score-center-clock">
+        <span id="bh-match-timer" class="score-clock-time">12:00</span>
+        <div class="score-clock-subrow">
+          <span id="bh-match-mode-tag" class="score-clock-mode">3v3 · NORMAL</span>
+          <button id="bh-roster-toggle" class="bh-roster-toggle-btn" type="button" title="Show / Hide Match Details &amp; Tank Roster">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true">
+              <line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/>
+              <line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>
+            </svg>
+            <span>MATCH DETAILS</span>
+          </button>
+        </div>
+      </div>
+      <div class="score-team-side enemy">
+        <div id="bh-enemy-pips" class="score-pips"></div>
+        <span class="score-team-label enemy">ENEMIES</span>
+      </div>
+    </div>
+
+    <!-- Top-Left Minimal 3-Line Hamburger Menu Button ONLY -->
+    <button id="bh-menu-toggle" class="battle-tl-hamburger" type="button" title="Battle Menu (ESC)" aria-label="Battle Menu">
+      <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="square" aria-hidden="true">
+        <path d="M3 5h14M3 10h14M3 15h14"/>
+      </svg>
+    </button>
+
+    <!-- Collapsible Right-Side Debug / Menu Drawer + Enemies Roster (Roster Hidden Until Match Details Clicked) -->
+    <div class="battle-tr-panel">
+      <div class="battle-tr-bar" style="display:none;"></div>
+
+      <!-- Collapsible Right-Side Menu & Debug Inspector Drawer (Hidden by Default during Combat) -->
+      <div id="bh-menu-drawer" class="battle-teleport-card metal-panel" aria-label="Battle Menu & Inspector">
+        <div class="battle-drawer-head">
+          <span>BATTLE MENU &amp; DEBUG</span>
+          <button id="bh-menu-close" class="battle-drawer-x" type="button" title="Close Menu">&times;</button>
+        </div>
+        <div class="battle-teleport-grid" style="margin-bottom:4px;">
+          <button id="bh-debug-toggle" class="battle-mini-btn" type="button" title="Toggle Telemetry Overlay (F3)">F3 Telemetry</button>
+          <button id="btn-exit-battle" class="battle-mini-btn" type="button" style="border-color:rgba(248,113,113,0.55);color:#fecaca;" title="Return to Garage">&larr; Garage</button>
+        </div>
+
+        <div class="battle-teleport-title">Active Battlefield Map &amp; Spawns</div>
+        <div class="battle-teleport-grid" style="grid-template-columns:repeat(3,minmax(0,1fr));">
+          <button class="battle-mini-btn active" type="button" data-bmap="map1">Forest</button>
+          <button class="battle-mini-btn" type="button" data-bmap="map2">City</button>
+          <button class="battle-mini-btn" type="button" data-bmap="map3">Desert</button>
+        </div>
+        <div id="bh-spawn-row" class="battle-teleport-grid" style="margin-top:3px;">
+          <button class="battle-mini-btn active" type="button" data-bspawn="corner_vs_forest">Corner vs Forest</button>
+          <button class="battle-mini-btn" type="button" data-bspawn="north_vs_south">North vs South</button>
+        </div>
+
+        <div class="battle-teleport-title" style="margin-top:3px;">AI Match Setup &amp; Difficulty</div>
+        <div class="battle-match-grid" style="grid-template-columns:repeat(4,minmax(0,1fr));">
+          <button class="battle-mini-btn active" type="button" data-bsize="3v3">3v3</button>
+          <button class="battle-mini-btn" type="button" data-bsize="5v5">5v5</button>
+          <button class="battle-mini-btn" type="button" data-bsize="7v7">7v7</button>
+          <button class="battle-mini-btn" type="button" data-bsize="9v9">9v9</button>
+          <button class="battle-mini-btn" type="button" data-bsize="1v3">1v3</button>
+          <button class="battle-mini-btn" type="button" data-bsize="1v5">1v5</button>
+          <button class="battle-mini-btn" type="button" data-bsize="1v7">1v7</button>
+          <button class="battle-mini-btn" type="button" data-bsize="1v9">1v9</button>
+        </div>
+        <div class="battle-match-grid">
+          <button class="battle-mini-btn" type="button" data-bdiff="easy">Easy</button>
+          <button class="battle-mini-btn active" type="button" data-bdiff="normal">Normal</button>
+          <button class="battle-mini-btn" type="button" data-bdiff="hard">Hard</button>
+        </div>
+        <button id="btn-start-match" class="battle-deploy-btn" type="button">Deploy / Restart Match</button>
+
+        <div class="battle-teleport-title" style="margin-top:3px;">Time of Day &amp; Sky</div>
+        <div class="battle-light-row" style="grid-template-columns: repeat(5, 1fr);">
+          <button id="bh-light-clear" class="battle-mini-btn active" type="button">Day</button>
+          <button id="bh-light-morning" class="battle-mini-btn" type="button">Morning</button>
+          <button id="bh-light-overcast" class="battle-mini-btn" type="button">Overcast</button>
+          <button id="bh-light-golden" class="battle-mini-btn" type="button">Dusk</button>
+          <button id="bh-light-night" class="battle-mini-btn" type="button">Night</button>
+        </div>
+
+        <div class="battle-teleport-title" style="margin-top:3px;">Camera Mode</div>
+        <div class="battle-teleport-grid">
+          <button id="bh-mode-free" class="battle-mini-btn" type="button">Free Orbit / Fly</button>
+          <button id="bh-mode-drive" class="battle-mini-btn active" type="button">Drive Tank</button>
+        </div>
+
+        <div class="battle-teleport-title" style="margin-top:3px;">Graphics Quality (100m Radius LOD)</div>
+        <div class="battle-quality-grid">
+          <button class="battle-mini-btn" type="button" data-bqual="extra_low">Ex Low</button>
+          <button class="battle-mini-btn" type="button" data-bqual="low">Low</button>
+          <button class="battle-mini-btn" type="button" data-bqual="medium">Med</button>
+          <button class="battle-mini-btn active" type="button" data-bqual="high">High</button>
+          <button class="battle-mini-btn" type="button" data-bqual="ultra">Ultra</button>
+        </div>
+        <button id="bh-frustum-toggle" class="battle-mini-btn active" type="button" style="width:100%;margin-top:4px;">Frustum Culling: ON</button>
+
+        <div class="battle-teleport-title" style="margin-top:3px;">Camera Vantage Points</div>
+        <div class="battle-teleport-grid">
+          <button class="battle-mini-btn" type="button" data-bjump="overview">Overview</button>
+          <button class="battle-mini-btn" type="button" data-bjump="centerTracks">Center / Park</button>
+          <button class="battle-mini-btn" type="button" data-bjump="northCorner">North Spawn</button>
+          <button class="battle-mini-btn" type="button" data-bjump="southCorner">South Spawn</button>
+          <button class="battle-mini-btn" type="button" data-bjump="steelBridge">River / Bridges</button>
+          <button class="battle-mini-btn" type="button" data-bjump="trenches">Trenches / Coast</button>
+          <button class="battle-mini-btn" type="button" data-bjump="restockAlly" style="grid-column:1 / -1;border-color:rgba(245,158,11,0.55);color:#fde68a;">Jump &rarr; Flag Ammo Restock Zone</button>
+        </div>
+
+        <button id="btn-test-bridge-strike" class="battle-strike-btn" type="button" style="margin-top:4px;">Test Blast / Wall Strike</button>
+        <button id="btn-test-armor-decals" class="battle-mini-btn" type="button" style="margin-top:3px;">Test Armor Decal Row (10 Types)</button>
+        <div class="battle-teleport-title" style="margin-top:4px;">Part-Level Destruction Tests</div>
+        <div class="battle-destruct-grid">
+          <button id="btn-test-skirt-break" class="battle-mini-btn" type="button">Test Skirt / Plate Break</button>
+          <button id="btn-test-track-break" class="battle-mini-btn" type="button">Test Track Break</button>
+          <button id="btn-test-gun-damage" class="battle-mini-btn" type="button">Test Gun Damage</button>
+          <button id="btn-test-turret-blowoff" class="battle-strike-btn" type="button" style="margin-top:0;padding:4px 5px;font-size:11px;">Test Turret Blow-Off</button>
+        </div>
+        <button id="btn-test-sensor-break" class="battle-mini-btn" type="button" style="margin-top:3px;">Test Optic / Sensor Break</button>
+        <button id="btn-test-crew-injury" class="battle-mini-btn" type="button" style="margin-top:3px;">Test Crew Injury</button>
+        <button id="btn-test-leo2-wedges" class="battle-mini-btn" type="button" style="margin-top:3px;">Test Leo2 8-Piece Break</button>
+        <button id="btn-test-shatter-ric" class="battle-mini-btn" type="button" style="margin-top:3px;">Test Shatter &amp; Ricochet</button>
+        <button id="btn-test-tank-fire" class="battle-strike-btn" type="button" style="margin-top:3px;">Test Tank Fire &amp; Extinguish</button>
+      </div>
+
+      <!-- Compact Enemies Roster Strip -->
+      <div id="bh-roster-enemies" class="battle-roster-strip enemy" aria-label="Enemy Vehicles"></div>
+    </div>
+
+    <!-- Optional Manual Turret Joystick (Zero Aim Assist / Zero Auto-Fire) -->
+    <div id="bh-turret-joy-wrap" aria-label="Manual Turret Joystick">
+      <div id="bh-turret-joy-pad" class="turret-joy-pad" role="slider" aria-label="Manual Turret Control">
+        <div id="bh-turret-joy-knob" class="turret-joy-knob"></div>
+      </div>
+      <div class="turret-joy-label">TURRET JOY · MANUAL</div>
+    </div>
+
+    <!-- Fading Right-Edge Kill Feed (cleanly above Bottom-Right Minimap) -->
+    <div id="bh-kill-feed" class="battle-kill-feed" aria-live="polite"></div>
+
+    <!-- Crisp Bottom-Right Square Tactical Minimap -->
+    <div id="bh-minimap-wrap" class="battle-minimap-wrap metal-panel" aria-label="Tactical Minimap">
+      <div class="battle-minimap-head">
+        <span id="bh-minimap-title">FOREST · 3V3</span>
+        <div class="battle-minimap-tools">
+          <span id="bh-minimap-alive" style="color:var(--amber);">3 vs 3</span>
+          <button id="bh-minimap-zoom" class="minimap-zoom-btn" type="button" title="Toggle Minimap Size">+</button>
+        </div>
+      </div>
+      <div class="battle-minimap-frame">
+        <canvas id="bh-minimap-canvas" width="172" height="172"></canvas>
+        <div class="minimap-grid-overlay" aria-hidden="true"></div>
+      </div>
+    </div>
+
+    <div class="battle-freecam-hint">Free Orbit / Fly: Left-Drag Orbit &bull; Right-Drag Pan &bull; Scroll Zoom &bull; WASD Fly &bull; Q/E Altitude &bull; Open &ldquo;MENU (ESC)&rdquo; to switch back</div>
+
+    <div id="bh-pointer-pill" class="battle-pointer-pill">CLICK VIEWPORT FOR FPS AIM &bull; HOLD RMB LOOK (TURRET NOT TURNING) &bull; SHIFT ZOOM 3&times;</div>
+    <div id="bh-intro-pill" class="bh-intro-pill">DEPLOYING TO SECTOR &bull; STAND BY</div>
+
+    <!-- Directional Incoming Damage Arc, Red Damage Pop, Screen Vignette, Hit Tick & Shot Feedback Badge -->
+    <div id="bh-dmg-vignette" class="bh-dmg-vignette" aria-hidden="true"></div>
+    <div id="bh-damage-arc" class="bh-damage-arc" aria-hidden="true">
+      <svg viewBox="0 0 240 240" fill="none">
+        <path d="M 68 30 A 98 98 0 0 1 172 30" stroke="#dc2626" stroke-width="8" stroke-linecap="round" opacity="0.95"/>
+        <path d="M 80 39 A 86 86 0 0 1 160 39" stroke="#fecaca" stroke-width="2.5" stroke-linecap="round" opacity="0.88"/>
+        <polygon points="120,8 109,26 131,26" fill="#ff3b3b" stroke="#fecaca" stroke-width="1.2"/>
+      </svg>
+    </div>
+    <div id="bh-player-dmg-pop" class="bh-player-dmg-pop" aria-hidden="true"></div>
+    <div id="bh-hit-tick" class="bh-hit-tick" aria-hidden="true">
+      <svg viewBox="0 0 28 28" fill="none" stroke="#fde68a" stroke-width="2.2" stroke-linecap="round">
+        <line x1="3" y1="3" x2="9" y2="9"/><line x1="25" y1="3" x2="19" y2="9"/>
+        <line x1="3" y1="25" x2="9" y2="19"/><line x1="25" y1="25" x2="19" y2="19"/>
+      </svg>
+    </div>
+    <div id="bh-hit-badge" class="bh-hit-badge">PENETRATED</div>
+    <div id="bh-spotted-alert" class="bh-spotted-alert" role="alert" aria-live="polite">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v3M4.9 4.9l2.1 2.1M19.1 4.9l-2.1 2.1M9 18h6M10 21h4"/><path d="M8.5 14.5a5 5 0 1 1 7 0c-.8.7-1.3 1.6-1.5 2.5h-4c-.2-.9-.7-1.8-1.5-2.5z"/></svg>
+      <span>SPOTTED!</span>
+    </div>
+    <div id="bh-conceal-badge" class="bh-conceal-badge">IN COVER &bull; CONCEALED</div>
+    <div id="bh-boundary-alert" class="bh-boundary-alert" role="alert" aria-live="polite">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      <span id="bh-boundary-alert-text">COMBAT ZONE BOUNDARY — TURN BACK</span>
+    </div>
+
+    <!-- Center Minimalistic World of Tanks Crosshair with Left Range Bracket & Right Reload Bracket -->
+    <div class="battle-reticle">
+      <div id="bh-scope-badge" class="battle-scope-badge">GUNNER ZOOM 3.0&times; &bull; SCROLL</div>
+      <div class="battle-reticle-left">
+        <div id="bh-range-readout" class="battle-range-readout">--- m</div>
+        <div id="bh-gun-label" class="battle-gun-status-label">CLEAR</div>
+      </div>
+      <svg id="bh-reticle-svg" class="battle-reticle-svg state-ready" viewBox="0 0 120 120" fill="none">
+        <defs>
+          <clipPath id="bh-tri-clip">
+            <polygon points="60,51 50,65 53,65 60,55.5 67,65 70,65" />
+          </clipPath>
+        </defs>
+        <line x1="20" y1="60" x2="41" y2="60" stroke="rgba(248, 250, 252, 0.72)" stroke-width="1.2" />
+        <line x1="79" y1="60" x2="100" y2="60" stroke="rgba(248, 250, 252, 0.72)" stroke-width="1.2" />
+        <line x1="60" y1="28" x2="60" y2="41" stroke="rgba(248, 250, 252, 0.45)" stroke-width="1.1" />
+        <g class="battle-scope-ticks" stroke="rgba(110, 231, 183, 0.85)" stroke-width="1.1">
+          <line x1="30" y1="57" x2="30" y2="63" />
+          <line x1="36" y1="58" x2="36" y2="62" />
+          <line x1="84" y1="58" x2="84" y2="62" />
+          <line x1="90" y1="57" x2="90" y2="63" />
+          <line x1="57" y1="76" x2="63" y2="76" />
+          <line x1="58" y1="84" x2="62" y2="84" />
+        </g>
+        <!-- Hidden reload-clip fallback (live inverted-V is rendered by #bh-gun-chevron) -->
+        <g style="display:none" clip-path="url(#bh-tri-clip)">
+          <rect id="bh-tri-fill" class="tri-fill" x="49" y="51" width="22" height="14" />
+        </g>
+        <!-- Center Planned Aim Dot (Where You Plan to Aim; Green = Pen, Amber = Marginal, Red = Blocked) -->
+        <circle id="bh-pen-dot" class="reticle-pen-dot" cx="60" cy="60" r="2.9" />
+      </svg>
+      <div class="battle-reticle-right">
+        <div class="battle-reload-wrap">
+          <div class="battle-reload-track">
+            <div id="bh-reload-fill" class="battle-reload-fill"></div>
+          </div>
+          <div id="bh-reload-text" class="battle-reload-text">READY • APFSDS</div>
+        </div>
+      </div>
+      <div id="bh-turret-badge" class="battle-turret-badge">TURRET NOT TURNING</div>
+    </div>
+
+    <!-- Live Gun-Pointing Inverted-V Chevron (Follows Physical Barrel; Converges onto Center Planned Aim Dot) -->
+    <div id="bh-gun-chevron" class="bh-gun-chevron" aria-hidden="true">
+      <svg viewBox="0 0 36 28" width="36" height="28" fill="none">
+        <path class="gun-v-outer" d="M6 21 L18 8 L30 21" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+        <path class="gun-v-inner" d="M10.5 21 L18 12.6 L25.5 21" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+      <span id="bh-gun-chevron-tag" class="bh-gun-chevron-tag">GROUND</span>
+    </div>
+
+    <!-- Thin Red World-of-Tanks Style Gun Elevation / Depression Limit Hairline -->
+    <div id="bh-elev-limit-line" class="bh-elev-limit-line" aria-hidden="true">
+      <span id="bh-elev-limit-tag" class="bh-elev-limit-tag">MAX ELEV</span>
+    </div>
+
+    <!-- Bottom-Left: Compact Per-Tank 2D Schematic + Dual Circular Gauges + 2x2 Full-Name Crew Grid -->
+    <div class="battle-controls-dock metal-panel">
+      <div class="battle-bl-body">
+        <!-- Left: Accurate Per-Tank 2D Top-Down Schematic (Populated dynamically per tank model + live turret rotation) -->
+        <div class="bh-tank-diag-wrap" title="Live Tank Status (Green: Intact, Amber: Damaged, Red: Destroyed)">
+          <svg id="bh-tank-svg" class="bh-tank-svg" viewBox="0 0 112 132" fill="none" aria-label="Top-down tank schematic"></svg>
+        </div>
+
+        <!-- Right: Dual Circular Analog Gauges (Speedometer + Compass) + Compact 2x2 Crew Grid -->
+        <div class="battle-bl-right-col">
+          <div class="battle-bl-gauges-row">
+            <!-- Circular Analog Speedometer -->
+            <div class="bh-circle-gauge bh-speedo-wrap" aria-label="Speedometer">
+              <svg id="bh-speedo-svg" class="bh-speedo-svg" viewBox="0 0 84 84" fill="none">
+                <circle cx="42" cy="42" r="39.5" fill="rgba(7,10,12,0.92)" stroke="rgba(164,178,164,0.34)" stroke-width="1.4"/>
+                <circle cx="42" cy="42" r="35.5" fill="none" stroke="rgba(164,178,164,0.12)" stroke-width="0.8"/>
+                <path d="M 16.5 67.5 A 36 36 0 1 1 67.5 67.5" stroke="rgba(148,163,184,0.22)" stroke-width="3.2" stroke-linecap="round"/>
+                <path id="bh-speedo-arc" class="bh-speedo-arc" d="M 16.5 67.5 A 36 36 0 1 1 67.5 67.5" stroke="#22c55e" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="170" stroke-dashoffset="170"/>
+                <g stroke="rgba(226,232,240,0.72)" stroke-width="1.5" stroke-linecap="square">
+                  <line x1="42" y1="8" x2="42" y2="14" transform="rotate(-135 42 42)"/>
+                  <line x1="42" y1="8" x2="42" y2="14" transform="rotate(-90 42 42)"/>
+                  <line x1="42" y1="8" x2="42" y2="14" transform="rotate(-45 42 42)"/>
+                  <line x1="42" y1="8" x2="42" y2="14"/>
+                  <line x1="42" y1="8" x2="42" y2="14" transform="rotate(45 42 42)"/>
+                  <line x1="42" y1="8" x2="42" y2="14" transform="rotate(90 42 42)"/>
+                  <line x1="42" y1="8" x2="42" y2="14" transform="rotate(135 42 42)"/>
+                </g>
+                <g stroke="rgba(148,163,184,0.44)" stroke-width="1" stroke-linecap="square">
+                  <line x1="42" y1="9.5" x2="42" y2="13" transform="rotate(-112.5 42 42)"/>
+                  <line x1="42" y1="9.5" x2="42" y2="13" transform="rotate(-67.5 42 42)"/>
+                  <line x1="42" y1="9.5" x2="42" y2="13" transform="rotate(-22.5 42 42)"/>
+                  <line x1="42" y1="9.5" x2="42" y2="13" transform="rotate(22.5 42 42)"/>
+                  <line x1="42" y1="9.5" x2="42" y2="13" transform="rotate(67.5 42 42)"/>
+                  <line x1="42" y1="9.5" x2="42" y2="13" transform="rotate(112.5 42 42)"/>
+                </g>
+                <g id="bh-speedo-needle" class="bh-speedo-needle" transform="rotate(-135 42 42)">
+                  <polygon points="42,13 43.8,44 42,47 40.2,44" fill="#ef4444"/>
+                </g>
+                <circle cx="42" cy="42" r="3.8" fill="#f8fafc" stroke="#0f172a" stroke-width="1.3"/>
+              </svg>
+              <div class="bh-speedo-readout">
+                <span id="bh-speed" class="bh-speedo-num">0</span>
+                <span class="bh-speedo-unit">KM/H</span>
+              </div>
+            </div>
+
+            <!-- Circular Analog Heading Compass (Radially Oriented N/E/S/W + Bearing Only) -->
+            <div class="bh-circle-gauge bh-compass-circle-wrap" aria-label="Heading Compass">
+              <svg id="bh-compass-svg" class="bh-compass-circle-svg" viewBox="0 0 84 84" fill="none">
+                <circle cx="42" cy="42" r="39.5" fill="rgba(7,10,12,0.92)" stroke="rgba(164,178,164,0.34)" stroke-width="1.4"/>
+                <circle cx="42" cy="42" r="22" fill="rgba(12,16,18,0.88)" stroke="rgba(164,178,164,0.18)" stroke-width="0.9"/>
+                <!-- Fixed Lubber Index Triangle at Top -->
+                <polygon points="42,3 38.8,8.8 45.2,8.8" fill="#ef4444"/>
+                <!-- Rotating Compass Rose (Each cardinal faces its true outward direction) -->
+                <g id="bh-compass-rose" class="bh-compass-rose" transform="rotate(0 42 42)">
+                  <g stroke="rgba(164,178,164,0.48)" stroke-width="1.1">
+                    <line x1="42" y1="9" x2="42" y2="13" transform="rotate(30 42 42)"/>
+                    <line x1="42" y1="9" x2="42" y2="13" transform="rotate(60 42 42)"/>
+                    <line x1="42" y1="9" x2="42" y2="13" transform="rotate(120 42 42)"/>
+                    <line x1="42" y1="9" x2="42" y2="13" transform="rotate(150 42 42)"/>
+                    <line x1="42" y1="9" x2="42" y2="13" transform="rotate(210 42 42)"/>
+                    <line x1="42" y1="9" x2="42" y2="13" transform="rotate(240 42 42)"/>
+                    <line x1="42" y1="9" x2="42" y2="13" transform="rotate(300 42 42)"/>
+                    <line x1="42" y1="9" x2="42" y2="13" transform="rotate(330 42 42)"/>
+                  </g>
+                  <text x="42" y="18.2" text-anchor="middle" font-size="9" font-weight="900" fill="#ef4444">N</text>
+                  <text x="42" y="18.2" text-anchor="middle" font-size="8.2" font-weight="800" fill="#e2e8f0" transform="rotate(90 42 42)">E</text>
+                  <text x="42" y="18.2" text-anchor="middle" font-size="8.2" font-weight="800" fill="#e2e8f0" transform="rotate(180 42 42)">S</text>
+                  <text x="42" y="18.2" text-anchor="middle" font-size="8.2" font-weight="800" fill="#e2e8f0" transform="rotate(270 42 42)">W</text>
+                </g>
+              </svg>
+              <div class="bh-compass-readout">
+                <span id="bh-heading" class="bh-compass-hdg-txt">000°</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Compact 2x2 Full-Name Crew Status Grid -->
+          <div class="bh-crew-strip" aria-label="Crew Status">
+            <div id="svg-crew-drv" class="bh-crew-cell healthy" title="Driver: Healthy">
+              <span class="bh-crew-dot"></span>
+              <span class="bh-crew-role">DRIVER</span>
+            </div>
+            <div id="svg-crew-gnr" class="bh-crew-cell healthy" title="Gunner: Healthy">
+              <span class="bh-crew-dot"></span>
+              <span class="bh-crew-role">GUNNER</span>
+            </div>
+            <div id="svg-crew-cmd" class="bh-crew-cell healthy" title="Commander: Healthy">
+              <span class="bh-crew-dot"></span>
+              <span class="bh-crew-role">COMMANDER</span>
+            </div>
+            <div id="svg-crew-ldr" class="bh-crew-cell healthy" title="Loader: Healthy">
+              <span class="bh-crew-dot"></span>
+              <span class="bh-crew-role">LOADER</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom-Center: Slim Module Status Row + Hull Integrity Bar + Unified Ammo & Consumables Rack -->
+    <div class="battle-bottom-wrap">
+      <div id="bh-fire-pill" class="bh-fire-pill" role="alert">&#128293; TANK ON FIRE &bull; USE FIRE EXTINGUISHER (4/5/6)</div>
+      <div class="battle-hp-wrap">
+        <div class="battle-hp-track">
+          <div id="bh-hp-ghost" class="battle-hp-ghost"></div>
+          <div id="bh-hp-fill" class="battle-hp-fill"></div>
+          <span id="bh-hp-val" class="battle-hp-val">2150 / 2150 HP</span>
+        </div>
+      </div>
+      <div id="bh-action-bar" class="battle-action-bar metal-panel"></div>
+    </div>
+    <!-- Compact Ammo Restock Progress / Cooldown Indicator -->
+    <div id="bh-restock-hud" class="bh-restock-hud" aria-live="polite">
+      <span id="bh-restock-label" class="bh-restock-label">RESTOCKING AMMO... 3.0s</span>
+      <div class="bh-restock-bar-bg"><div id="bh-restock-bar-fill" class="bh-restock-bar-fill"></div></div>
+    </div>
+  </div>
+
+  <!-- Reusable Compact Mini Loader Pill (Hangar Turntable / Overlays / Battle) -->
+  <div id="mini-loader-global" class="mini-loader-pill" role="status" aria-live="polite">
+    <div class="mini-loader-row">
+      <span class="mini-loader-ring"></span>
+      <span class="mini-loader-label">Loading...</span>
+      <span class="mini-loader-pct"></span>
+    </div>
+    <div class="mini-loader-bar-track"><div class="mini-loader-bar-fill"></div></div>
+  </div>
+
+  <!-- Top-Level 3-Stage Victory / Defeat / Draw Match Results Overlay (Zero Scrollbars) -->
+  <div id="bh-results-overlay" class="battle-results-overlay" role="dialog" aria-modal="true" aria-label="Match Results">
+    <div id="bh-results-card" class="battle-results-card metal-panel stage-1">
+      <!-- Top Universal 3-Stage Stepper Bar + 5s Auto-Advance Progress Line -->
+      <div class="results-stepper-bar">
+        <div class="results-stepper-left">
+          <div id="bh-res-commander" class="results-commander-row">
+            <span id="bh-res-pfp" class="results-pfp" aria-hidden="true"></span>
+            <span id="bh-res-name" class="results-commander-name">Guest</span>
+          </div>
+          <div id="bh-res-sub" class="results-sub">ENEMY TEAM ELIMINATED · MAP 1 EUROPEAN FOREST</div>
+        </div>
+        <div class="results-stage-tabs" role="tablist" aria-label="Match Results Stages">
+          <button id="bh-res-tab-1" class="results-stage-tab active" type="button" data-res-stage-btn="1">01 · SUMMARY</button>
+          <button id="bh-res-tab-2" class="results-stage-tab" type="button" data-res-stage-btn="2">02 · MEDALS</button>
+          <button id="bh-res-tab-3" class="results-stage-tab" type="button" data-res-stage-btn="3">03 · RANKINGS</button>
+        </div>
+        <div class="results-stage-progress-track">
+          <div id="bh-res-stage-progress" class="results-stage-progress-fill"></div>
+        </div>
+      </div>
+
+      <!-- Main Body: Left Front-Left Damaged 3D Tank (Stages 1 & 2) + Right Stage Content (Full Width on Stage 3) -->
+      <div class="results-main-grid">
+        <!-- Left: Static Front-Left Hero 3D Player Tank Showcase (Shows Battle Damage) -->
+        <div class="results-tank-stage-col">
+          <div id="bh-res-tank-stage" class="results-tank-stage">
+            <canvas id="bh-res-tank-canvas"></canvas>
+            <div id="bh-res-tank-status" class="results-tank-status-pill survived">COMBAT READY</div>
+          </div>
+          <div class="results-tank-meta">
+            <div id="bh-res-tank-name" class="results-tank-name">M1A2 ABRAMS</div>
+            <div id="bh-res-tank-loadout" class="results-tank-loadout">120mm L/44 · Standard Padded</div>
+          </div>
+        </div>
+
+        <!-- Right: 3 Clean Non-Scrolling Stage Panels -->
+        <div class="results-report-col">
+          <!-- STAGE 1: MASSIVE VICTORY / DEFEAT / DRAW + Match Rating, Damage Dealt, Damage Blocked, Silver Earned -->
+          <div id="bh-res-panel-1" class="results-stage-panel active" data-res-panel="1">
+            <div class="results-s1-hero">
+              <div id="bh-res-banner" class="results-banner victory">VICTORY</div>
+              <div id="bh-res-rating-summary" class="results-rating-summary">Elite armored command performance</div>
+            </div>
+
+            <div class="results-s1-rating-row">
+              <div class="results-rating-box" aria-label="Match Performance Rating out of 100">
+                <div id="bh-res-rating-ring" class="results-rating-ring" style="--rating-pct: 0%;">
+                  <div class="results-rating-inner">
+                    <span id="bh-res-rating-val" class="results-rating-val">0</span>
+                    <span class="results-rating-max">/100</span>
+                  </div>
+                </div>
+                <div class="results-rating-meta">
+                  <span class="results-rating-kicker">MATCH RATING</span>
+                  <span id="bh-res-rating-grade" class="results-rating-grade">D</span>
+                </div>
+              </div>
+              <div class="results-s1-kpis">
+                <div class="results-kpi-card">
+                  <span class="results-kpi-lbl">DAMAGE DEALT</span>
+                  <span id="bh-res-dmg" class="results-kpi-val">0</span>
+                </div>
+                <div class="results-kpi-card">
+                  <span class="results-kpi-lbl">DAMAGE BLOCKED</span>
+                  <span id="bh-res-blocked" class="results-kpi-val">0</span>
+                </div>
+                <div class="results-kpi-card silver">
+                  <span class="results-kpi-lbl">SILVER EARNED</span>
+                  <span id="bh-res-silver" class="results-kpi-val">+0</span>
+                </div>
+              </div>
+            </div>
+            <!-- Hidden compatibility refs for legacy stat bindings -->
+            <span id="bh-res-kills" hidden>0</span>
+            <span id="bh-res-hits" hidden>0 / 0</span>
+            <span id="bh-res-hp" hidden>100%</span>
+            <span id="bh-res-time" hidden>00:00</span>
+          </div>
+
+          <!-- STAGE 2: CLEAN LINE OF EARNED MEDALS (2D Icon + Name Below, No Card Boxes) -->
+          <div id="bh-res-panel-2" class="results-stage-panel" data-res-panel="2">
+            <div class="results-s2-head">
+              <div class="results-s2-title">BATTLE MEDALS EARNED</div>
+              <div id="bh-res-medals-sub" class="results-s2-sub">CLICK ANY MEDAL TO INSPECT IN 3D</div>
+            </div>
+            <div id="bh-res-badges-strip" class="results-medals-line"></div>
+          </div>
+
+          <!-- STAGE 3: FULL-SCREEN MATCH RANKINGS TABLE (No Scrollbar) -->
+          <div id="bh-res-panel-3" class="results-stage-panel" data-res-panel="3">
+            <div class="results-ranking-head">
+              <span class="results-ranking-title">MATCH RANKINGS · TOTAL MATCH POINTS</span>
+              <span id="bh-res-rank-you" class="results-ranking-you-pill">TEAM RANK #1</span>
+            </div>
+            <div id="bh-res-ranking-grid" class="results-ranking-grid"></div>
+          </div>
+
+          <!-- Pinned Bottom Action Bar -->
+          <div class="results-actions">
+            <button id="btn-results-next-stage" class="battle-mini-btn" type="button">Next Stage &rarr;</button>
+            <button id="btn-rematch" class="battle-deploy-btn" type="button">Rematch</button>
+            <button id="btn-results-switch-map" class="battle-strike-btn" type="button">Next Map</button>
+            <button id="btn-results-garage" class="battle-mini-btn" type="button">Return to Garage</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Centered ESC Pause Menu Overlay -->
+  <div id="battle-pause-overlay" class="battle-pause-overlay" role="dialog" aria-modal="true" aria-label="Battle Paused">
+    <div class="battle-pause-card">
+      <div class="battle-pause-head">
+        <div class="battle-pause-title">Battle Paused</div>
+        <div id="bp-pause-sub" class="battle-pause-sub">Simulation Frozen</div>
+      </div>
+      <button id="bp-btn-resume" class="battle-pause-btn primary" type="button">
+        <span>Resume Battle</span>
+        <span class="battle-pause-hint">ESC</span>
+      </button>
+      <button id="bp-btn-settings" class="battle-pause-btn" type="button">
+        <span>Graphics &amp; Audio Settings</span>
+        <span class="battle-pause-hint">LIVE</span>
+      </button>
+      <button id="bp-btn-restart" class="battle-pause-btn" type="button">
+        <span>Restart Match</span>
+        <span class="battle-pause-hint">RESET</span>
+      </button>
+      <button id="bp-btn-debug-drawer" class="battle-pause-btn" type="button">
+        <span>Battle Debug / Map Tools</span>
+        <span class="battle-pause-hint">M</span>
+      </button>
+      <button id="bp-btn-dev" class="battle-pause-btn dev" type="button" hidden>
+        <span>Developer Mode</span>
+        <span class="battle-pause-hint">F9</span>
+      </button>
+      <button id="bp-btn-garage" class="battle-pause-btn danger" type="button">
+        <span>Return to Garage</span>
+        <span class="battle-pause-hint">EXIT</span>
+      </button>
+    </div>
+  </div>
+  <!-- STORM DYNAMICS STARTUP LOGIN GATE (No Email, Frosted Gunmetal Glass) -->
+  <div id="account-gate-overlay" class="storm-modal-backdrop" role="dialog" aria-modal="true" aria-label="STORM Dynamics Account">
+    <div class="storm-auth-card">
+      <div class="storm-auth-head">
+        <div class="storm-auth-brand">
+          <svg width="26" height="26" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <circle cx="32" cy="32" r="30" fill="#0a0a0a" stroke="#ef4444" stroke-width="2.2"/>
+            <path d="M13 21H30L25 26H16V29H27L31 33V40L27 44H10L15 39H25V36H14L10 32V24L13 21Z" fill="#E8EAED"/>
+            <path d="M33 21H50L54 25V40L50 44H29L33 40V36L38 31V39H48V26H31L33 21Z" fill="#E8EAED"/>
+            <path d="M32 32L38 26V28.5L32 34.5Z" fill="#ef4444"/>
+          </svg>
+          <div>
+            <h2 class="storm-auth-title">STORM Dynamics Account</h2>
+            <div class="storm-auth-sub">BATTLE OF ARMOUR // COMMAND ACCESS</div>
+          </div>
+        </div>
+        <span id="gate-conn-badge" class="gate-conn-badge" hidden aria-hidden="true"></span>
+      </div>
+
+      <div id="gate-maint-banner" class="storm-alert-banner warn" hidden></div>
+
+      <!-- VIEW 1: LOG IN (Default clean login view with underlined text links below) -->
+      <form id="gate-form-login" class="storm-auth-form active" data-gate-panel="login" autocomplete="off">
+        <label class="storm-field">
+          <span>Commander Username</span>
+          <input id="login-username" class="storm-input" type="text" maxlength="20" placeholder="Enter username" autocomplete="username" />
+        </label>
+        <label class="storm-field">
+          <span>Password</span>
+          <div class="storm-pass-wrap">
+            <input id="login-password" class="storm-input" type="password" placeholder="Enter password" autocomplete="current-password" />
+            <button class="storm-pass-eye" type="button" data-toggle-pass="login-password" aria-label="Show password" title="Show / Hide Password">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </label>
+        <div class="storm-auth-row">
+          <label class="storm-pill-toggle">
+            <input id="login-keep-signed" type="checkbox" checked />
+            <span class="storm-toggle-track"></span>
+            <span>Keep me signed in</span>
+          </label>
+        </div>
+        <div id="login-feedback" class="storm-feedback" aria-live="polite"></div>
+        <div id="login-lockout-banner" class="storm-alert-banner danger" hidden></div>
+        <button id="btn-login-submit" class="storm-primary-btn" type="submit">Log In</button>
+        <div class="storm-auth-links-row">
+          <button id="btn-gate-to-forgot" class="storm-text-link" type="button" data-gate-view="forgot">Forgot Password</button>
+          <span class="storm-link-sep" aria-hidden="true">/</span>
+          <button id="btn-gate-to-signup" class="storm-text-link" type="button" data-gate-view="signup">Sign Up</button>
+        </div>
+      </form>
+
+      <!-- VIEW 2: SIGN UP (No Email Required) -->
+      <form id="gate-form-signup" class="storm-auth-form" data-gate-panel="signup" autocomplete="off">
+        <div class="signup-pfp-header">
+          <div id="signup-pfp-preview" class="signup-pfp-preview"></div>
+          <div style="flex:1;min-width:0;">
+            <label class="storm-field">
+              <span>Commander Username</span>
+              <input id="signup-username" class="storm-input" type="text" maxlength="20" placeholder="3-20 chars (no email needed)" autocomplete="off" />
+            </label>
+            <div id="signup-username-status" class="username-status-pill" aria-live="polite">Enter a username</div>
+          </div>
+        </div>
+        <div class="storm-field">
+          <span>Starter Tank Emblem</span>
+          <div id="signup-pfp-row" class="signup-pfp-row"></div>
+        </div>
+        <div class="storm-two-col">
+          <label class="storm-field">
+            <span>Password</span>
+            <div class="storm-pass-wrap">
+              <input id="signup-password" class="storm-input" type="password" placeholder="Min. 8 characters" autocomplete="new-password" />
+              <button class="storm-pass-eye" type="button" data-toggle-pass="signup-password" aria-label="Show password">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+          </label>
+          <label class="storm-field">
+            <span>Confirm Password</span>
+            <div class="storm-pass-wrap">
+              <input id="signup-password-confirm" class="storm-input" type="password" placeholder="Repeat password" autocomplete="new-password" />
+              <button class="storm-pass-eye" type="button" data-toggle-pass="signup-password-confirm" aria-label="Show confirm password">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+          </label>
+        </div>
+        <div class="storm-hint-line">Please do not reuse passwords from other websites.</div>
+        <div id="signup-migrate-note" class="storm-alert-banner info" hidden>Your current Guest Mode progress will be migrated into this account.</div>
+        <div id="signup-feedback" class="storm-feedback" aria-live="polite"></div>
+        <button id="btn-signup-submit" class="storm-primary-btn" type="submit">Create Account</button>
+        <div class="storm-auth-links-row">
+          <button class="storm-text-link" type="button" data-gate-view="login">&larr; Back to Log In</button>
+        </div>
+      </form>
+
+      <!-- VIEW 3: FORGOT PASSWORD (RECOVERY CODE) -->
+      <form id="gate-form-forgot" class="storm-auth-form" data-gate-panel="forgot" autocomplete="off">
+        <label class="storm-field">
+          <span>Commander Username</span>
+          <input id="forgot-username" class="storm-input" type="text" maxlength="20" placeholder="Enter username" autocomplete="off" />
+        </label>
+        <label class="storm-field">
+          <span>Recovery Code</span>
+          <input id="forgot-code" class="storm-input storm-mono" type="text" maxlength="20" placeholder="XXXX XXXX XXXX" autocomplete="off" />
+        </label>
+        <div class="storm-two-col">
+          <label class="storm-field">
+            <span>New Password</span>
+            <div class="storm-pass-wrap">
+              <input id="forgot-password" class="storm-input" type="password" placeholder="Min. 8 characters" autocomplete="new-password" />
+              <button class="storm-pass-eye" type="button" data-toggle-pass="forgot-password" aria-label="Show new password">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+          </label>
+          <label class="storm-field">
+            <span>Confirm Password</span>
+            <div class="storm-pass-wrap">
+              <input id="forgot-password-confirm" class="storm-input" type="password" placeholder="Repeat password" autocomplete="new-password" />
+              <button class="storm-pass-eye" type="button" data-toggle-pass="forgot-password-confirm" aria-label="Show confirm password">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+          </label>
+        </div>
+        <div id="forgot-feedback" class="storm-feedback" aria-live="polite"></div>
+        <button id="btn-forgot-submit" class="storm-primary-btn" type="submit">Reset Password</button>
+        <div class="storm-auth-links-row">
+          <button class="storm-text-link" type="button" data-gate-view="login">&larr; Back to Log In</button>
+        </div>
+      </form>
+
+      <div class="storm-auth-footer">
+        <button id="btn-gate-guest" class="storm-text-link" type="button">Continue as Guest</button>
+        <div style="display:flex;align-items:center;gap:14px;">
+          <button id="btn-gate-test-server" class="storm-text-link muted" type="button" title="Test connection to STORM Dynamics Apps Script Web App">Test Server</button>
+          <button id="btn-gate-support" class="storm-text-link muted" type="button">Support</button>
+        </div>
+      </div>
+      <div id="gate-diag-status" class="storm-feedback" style="text-align:center;min-height:0;" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <!-- ONE-TIME RECOVERY CODE MODAL -->
+  <div id="recovery-code-modal" class="storm-modal-backdrop" role="dialog" aria-modal="true" aria-label="Save Recovery Code">
+    <div class="storm-dialog-card">
+      <div class="storm-dialog-head">
+        <h3 id="recovery-modal-title">Save Your Recovery Code</h3>
+        <span class="storm-tag-amber">ONE-TIME</span>
+      </div>
+      <p id="recovery-modal-desc" class="storm-dialog-desc">
+        This code is the only way to reset your password without email. Store it somewhere safe before continuing.
+      </p>
+      <div id="recovery-code-display" class="recovery-code-box">XXXX XXXX XXXX</div>
+      <div class="storm-dialog-actions">
+        <button id="btn-recovery-copy" class="storm-secondary-btn" type="button">Copy Code</button>
+        <button id="btn-recovery-download" class="storm-secondary-btn" type="button">Download .txt</button>
+      </div>
+      <label class="storm-checkbox-row">
+        <input id="recovery-saved-check" type="checkbox" />
+        <span>I have saved my Recovery Code</span>
+      </label>
+      <button id="btn-recovery-continue" class="storm-primary-btn" type="button" disabled>Enter Hangar</button>
+    </div>
+  </div>
+
+  <!-- SAVE CONFLICT MODAL -->
+  <div id="save-conflict-modal" class="storm-modal-backdrop" role="dialog" aria-modal="true" aria-label="Save Conflict">
+    <div class="storm-dialog-card">
+      <div class="storm-dialog-head">
+        <h3>Cloud Save Conflict</h3>
+        <span class="storm-tag-crimson">ACTION REQUIRED</span>
+      </div>
+      <p class="storm-dialog-desc">A newer cloud save was found on another session. Choose which progress snapshot to keep.</p>
+      <div class="conflict-compare-grid">
+        <div class="conflict-box">
+          <div class="conflict-box-title">Cloud Save</div>
+          <div id="conflict-cloud-summary" class="conflict-box-body">Rev 0</div>
+        </div>
+        <div class="conflict-box">
+          <div class="conflict-box-title">Local Copy</div>
+          <div id="conflict-local-summary" class="conflict-box-body">Rev 0</div>
+        </div>
+      </div>
+      <div class="storm-dialog-actions">
+        <button id="btn-conflict-use-cloud" class="storm-secondary-btn" type="button">Use Cloud Save</button>
+        <button id="btn-conflict-keep-local" class="storm-primary-btn" type="button">Keep Local Copy</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUPPORT, BUG REPORT & LOCAL BACKUP MODAL -->
+  <div id="support-modal" class="storm-modal-backdrop" role="dialog" aria-modal="true" aria-label="Support and Local Backup">
+    <div class="storm-dialog-card wide">
+      <div class="storm-dialog-head">
+        <h3>Support &amp; Backup</h3>
+        <button id="btn-support-close" class="storm-circle-close" type="button" aria-label="Close">&times;</button>
+      </div>
+      <div class="storm-pill-tabs" role="tablist">
+        <button class="storm-pill-tab active" type="button" data-support-tab="guide">Quick Guide</button>
+        <button class="storm-pill-tab" type="button" data-support-tab="bug">Bug Report</button>
+        <button class="storm-pill-tab" type="button" data-support-tab="backup">Local Backup</button>
+      </div>
+      <div id="support-panel-guide" class="support-panel active" data-support-panel="guide">
+        <div class="support-guide-grid">
+          <div><strong>WASD</strong> Drive &amp; steer hull</div>
+          <div><strong>Mouse / LMB</strong> Aim &amp; fire main gun</div>
+          <div><strong>Space</strong> Fire roof MG / autocannon</div>
+          <div><strong>Shift / Scroll</strong> Gunner zoom up to 16&times;</div>
+          <div><strong>1 / 2 / 3</strong> Switch main shell type</div>
+          <div><strong>4 / 5 / 6 &bull; T</strong> Consumables &amp; smoke</div>
+          <div><strong>RMB Hold</strong> Free look (turret locked)</div>
+          <div><strong>ESC / F3</strong> Pause menu / Telemetry</div>
+        </div>
+      </div>
+      <div id="support-panel-bug" class="support-panel" data-support-panel="bug">
+        <textarea id="support-bug-report" class="storm-textarea" readonly rows="8"></textarea>
+        <div class="storm-dialog-actions" style="justify-content:flex-end;">
+          <button id="btn-support-refresh-report" class="storm-secondary-btn" type="button">Refresh</button>
+          <button id="btn-support-copy-report" class="storm-primary-btn" type="button">Copy Report</button>
+        </div>
+      </div>
+      <div id="support-panel-backup" class="support-panel" data-support-panel="backup">
+        <p class="storm-dialog-desc">Export your current local save snapshot as JSON, import a backup file, or reset local account cache.</p>
+        <div class="storm-dialog-actions">
+          <button id="btn-backup-export" class="storm-secondary-btn" type="button">Export Save JSON</button>
+          <label class="storm-secondary-btn" style="cursor:pointer;display:inline-flex;align-items:center;justify-content:center;">
+            Import Save JSON
+            <input id="input-backup-import" type="file" accept=".json,application/json" hidden />
+          </label>
+          <button id="btn-backup-clear" class="storm-danger-btn" type="button">Clear Local Cache</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BACKEND-VERIFIED DEVELOPER MODE PANEL (Hidden unless profile.role === "dev") -->
+  <div id="dev-mode-panel" class="dev-mode-panel" role="dialog" aria-label="Developer Mode" hidden>
+    <div class="dev-panel-head">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span class="dev-live-dot"></span>
+        <strong>DEVELOPER MODE</strong>
+        <span class="dev-verified-tag">VERIFIED</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <button id="btn-dev-exit" class="dev-exit-btn" type="button">Exit Developer Mode</button>
+        <button id="btn-dev-close" class="storm-circle-close" type="button" aria-label="Minimize">&times;</button>
+      </div>
+    </div>
+    <div class="storm-pill-tabs dev-tabs" role="tablist">
+      <button class="storm-pill-tab active" type="button" data-dev-tab="economy">Economy</button>
+      <button class="storm-pill-tab" type="button" data-dev-tab="unlocks">Unlocks &amp; Missions</button>
+      <button class="storm-pill-tab" type="button" data-dev-tab="sandbox">Battle Sandbox</button>
+    </div>
+
+    <!-- DEV TAB 1: ECONOMY -->
+    <div class="dev-tab-panel active" data-dev-panel="economy">
+      <label class="storm-pill-toggle dev-row-toggle">
+        <input id="dev-infinite-economy" type="checkbox" />
+        <span class="storm-toggle-track"></span>
+        <span>Infinite Economy (&infin; display, zero deduction)</span>
+      </label>
+      <div class="dev-econ-grid">
+        <div class="dev-econ-row">
+          <span>Silver</span>
+          <button type="button" class="dev-mini-btn" data-dev-econ="silver" data-dev-op="add" data-dev-amt="100000">+100k</button>
+          <button type="button" class="dev-mini-btn" data-dev-econ="silver" data-dev-op="sub" data-dev-amt="100000">-100k</button>
+          <input id="dev-set-silver" class="storm-input compact" type="number" min="0" placeholder="Exact" />
+          <button type="button" class="dev-mini-btn amber" data-dev-econ-set="silver">Set</button>
+        </div>
+        <div class="dev-econ-row">
+          <span>Gold</span>
+          <button type="button" class="dev-mini-btn" data-dev-econ="gold" data-dev-op="add" data-dev-amt="1000">+1k</button>
+          <button type="button" class="dev-mini-btn" data-dev-econ="gold" data-dev-op="sub" data-dev-amt="1000">-1k</button>
+          <input id="dev-set-gold" class="storm-input compact" type="number" min="0" placeholder="Exact" />
+          <button type="button" class="dev-mini-btn amber" data-dev-econ-set="gold">Set</button>
+        </div>
+        <div class="dev-econ-row">
+          <span>Free XP</span>
+          <button type="button" class="dev-mini-btn" data-dev-econ="freexp" data-dev-op="add" data-dev-amt="10000">+10k</button>
+          <button type="button" class="dev-mini-btn" data-dev-econ="freexp" data-dev-op="sub" data-dev-amt="10000">-10k</button>
+          <input id="dev-set-freexp" class="storm-input compact" type="number" min="0" placeholder="Exact" />
+          <button type="button" class="dev-mini-btn amber" data-dev-econ-set="freexp">Set</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- DEV TAB 2: UNLOCKS & MISSIONS -->
+    <div class="dev-tab-panel" data-dev-panel="unlocks">
+      <div class="dev-btn-grid">
+        <button id="btn-dev-unlock-all" class="dev-action-btn" type="button">Unlock All Camos / Upgrades / Smoke / PFPs</button>
+        <button id="btn-dev-add-cons" class="dev-action-btn" type="button">+99 All Consumables</button>
+        <button id="btn-dev-complete-missions" class="dev-action-btn" type="button">Complete All Missions</button>
+        <button id="btn-dev-reroll-missions" class="dev-action-btn" type="button">Reroll Missions</button>
+      </div>
+    </div>
+
+    <!-- DEV TAB 3: BATTLE SANDBOX -->
+    <div class="dev-tab-panel" data-dev-panel="sandbox">
+      <div class="dev-toggle-grid">
+        <label class="storm-pill-toggle"><input id="dev-god-mode" type="checkbox" /><span class="storm-toggle-track"></span><span>God Mode</span></label>
+        <label class="storm-pill-toggle"><input id="dev-instant-reload" type="checkbox" /><span class="storm-toggle-track"></span><span>Instant Reload (0.15s)</span></label>
+        <label class="storm-pill-toggle"><input id="dev-infinite-ammo" type="checkbox" /><span class="storm-toggle-track"></span><span>Infinite Ammo</span></label>
+        <label class="storm-pill-toggle"><input id="dev-one-shot" type="checkbox" /><span class="storm-toggle-track"></span><span>One-Shot / Max Pen (9999)</span></label>
+        <label class="storm-pill-toggle"><input id="dev-freeze-ai" type="checkbox" /><span class="storm-toggle-track"></span><span>Freeze Enemy AI</span></label>
+      </div>
+      <div class="dev-btn-grid" style="margin-top:8px;">
+        <button id="btn-dev-repair-ext" class="dev-action-btn" type="button">Full Repair &amp; Extinguish</button>
+        <button id="btn-dev-win" class="dev-action-btn amber" type="button">Instant Victory</button>
+        <button id="btn-dev-lose" class="dev-action-btn danger" type="button">Instant Defeat</button>
+        <button id="btn-dev-test-fire" class="dev-action-btn" type="button">Test Tank Fire</button>
+        <button id="btn-dev-test-detonate" class="dev-action-btn danger" type="button">Test Turret Blow-Off</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CROSS-TANK PRESET IMPORT MODAL (Switch vs Adapt) -->
+  <div id="preset-cross-modal" class="storm-modal-backdrop" role="dialog" aria-modal="true" aria-label="Cross-Tank Preset Import">
+    <div class="storm-dialog-card">
+      <div class="storm-dialog-head">
+        <h3>Cross-Tank Preset Code</h3>
+        <button id="btn-preset-cross-close" class="storm-circle-close" type="button" aria-label="Close">&times;</button>
+      </div>
+      <p id="preset-cross-desc" class="storm-dialog-desc"></p>
+      <div id="preset-missing-box" class="storm-alert-banner warn" hidden></div>
+      <div class="storm-dialog-actions">
+        <button id="btn-preset-switch-apply" class="storm-primary-btn" type="button">Switch &amp; Apply</button>
+        <button id="btn-preset-adapt-apply" class="storm-secondary-btn" type="button">Adapt to Current Tank</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRESET OWNERSHIP / MISSING ITEMS MODAL -->
+  <div id="preset-ownership-modal" class="storm-modal-backdrop" role="dialog" aria-modal="true" aria-label="Missing Preset Items">
+    <div class="storm-dialog-card">
+      <div class="storm-dialog-head">
+        <h3>Unowned Preset Items</h3>
+        <button id="btn-preset-own-close" class="storm-circle-close" type="button" aria-label="Close">&times;</button>
+      </div>
+      <p id="preset-own-desc" class="storm-dialog-desc"></p>
+      <div id="preset-own-list" class="preset-missing-list"></div>
+      <div class="storm-dialog-actions">
+        <button id="btn-preset-own-skip" class="storm-secondary-btn" type="button">Apply Owned Only</button>
+        <button id="btn-preset-own-unlock" class="storm-primary-btn" type="button">Unlock Missing &amp; Apply</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DEDICATED MILITARY-THEMED EDIT ACCOUNT WINDOW -->
+  <div id="acct-edit-modal-backdrop" class="storm-modal-backdrop acct-edit-backdrop" role="dialog" aria-modal="true" aria-label="Edit Account" style="z-index:188;">
+    <div class="acct-edit-window">
+      <div class="acct-edit-topbar">
+        <div class="acct-edit-title-wrap">
+          <span class="acct-tac-kicker">// SEC-EDIT &bull; PERSONNEL RECORD</span>
+          <h3 class="acct-edit-title">EDIT ACCOUNT</h3>
+        </div>
+        <button id="btn-acct-edit-close" class="acct-tac-icon-btn acct-tac-close-btn" type="button" aria-label="Close Edit Account">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      <div id="acct-edit-body" class="acct-edit-body"></div>
+    </div>
+  </div>
+
+  <!-- NEW MINIMALISTIC AMMO LOADOUT WINDOW (AP RED / HEAT BLUE / HE GREEN) -->
+  <div id="overlay-simple-ammo" class="storm-modal-backdrop simple-ammo-backdrop" role="dialog" aria-modal="true" aria-label="Ammunition Loadout" style="z-index:186;">
+    <div class="simple-ammo-modal">
+      <div class="simple-ammo-head">
+        <div>
+          <span class="simple-ammo-kicker">AMMUNITION LOADOUT</span>
+          <h3 id="simple-ammo-title" class="simple-ammo-title">M1A2 ABRAMS</h3>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <span id="simple-ammo-cap" class="simple-ammo-cap">42 / 42</span>
+          <button id="btn-simple-ammo-close" class="acct-tac-icon-btn acct-tac-close-btn" type="button" aria-label="Close Ammo Menu">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="square">
+              <line x1="18" y1="6" x2="6" y2="18"/>
+              <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div id="simple-ammo-body" class="simple-ammo-body"></div>
+    </div>
+  </div>
+
+  <!-- NEW FULL-SCREEN CONSUMABLES LOADOUT WINDOW (12 SLOTS MAX • PREMIUM = 2 SLOTS) -->
+  <div id="overlay-simple-cons" class="storm-modal-backdrop simple-ammo-backdrop" role="dialog" aria-modal="true" aria-label="Consumables Loadout" style="z-index:186;">
+    <div class="simple-ammo-modal">
+      <div class="simple-ammo-head">
+        <div>
+          <span class="simple-ammo-kicker">CONSUMABLES LOADOUT &bull; PREMIUM = 2 SLOTS</span>
+          <h3 id="simple-cons-title" class="simple-ammo-title">M1A2 ABRAMS</h3>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <span id="simple-cons-cap" class="simple-ammo-cap">12 / 12 SLOTS</span>
+          <button id="btn-simple-cons-close" class="acct-tac-icon-btn acct-tac-close-btn" type="button" aria-label="Close Consumables Menu">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="square">
+              <line x1="18" y1="6" x2="6" y2="18"/>
+              <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div id="simple-cons-body" class="simple-ammo-body"></div>
+    </div>
+  </div>
+
+  <!-- 3D BADGE & RANK INSPECTOR MODAL (LEFT: LIVE 3D MODEL | RIGHT: ACHIEVEMENT & CITATION) -->
+  <div id="overlay-badge-3d" class="storm-modal-backdrop award-3d-backdrop" role="dialog" aria-modal="true" aria-label="3D Decoration Inspector" style="z-index:192;">
+    <div class="award-3d-modal">
+      <div class="award-3d-stage-col">
+        <div class="award-3d-stage-head">
+          <span id="award-3d-kicker" class="acct-tac-kicker">// 3D COMBAT DECORATION</span>
+          <span class="award-3d-hint">DRAG TO ROTATE &bull; SCROLL TO ZOOM</span>
+        </div>
+        <div class="award-3d-canvas-wrap">
+          <canvas id="award-3d-canvas"></canvas>
+        </div>
+        <div class="award-3d-controls">
+          <button id="btn-award-3d-spin" class="acct-tac-btn primary" type="button">Auto-Spin: ON</button>
+          <button id="btn-award-3d-explode" class="acct-tac-btn" type="button">Explode Layers</button>
+          <button id="btn-award-3d-ribbon" class="acct-tac-btn" type="button">Ribbon: ON</button>
+          <button id="btn-award-3d-reset" class="acct-tac-btn" type="button">Reset View</button>
+        </div>
+      </div>
+      <div class="award-3d-info-col">
+        <div class="award-3d-info-head">
+          <div>
+            <div id="award-3d-subtitle" class="award-3d-subtitle">DECORATION TITLE</div>
+            <h2 id="award-3d-name" class="award-3d-name">FIRST BLOOD</h2>
+          </div>
+          <button id="btn-award-3d-close" class="acct-tac-icon-btn acct-tac-close-btn" type="button" aria-label="Close 3D Inspector">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="square">
+              <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </div>
+        <div id="award-3d-pills" class="award-3d-pills"></div>
+        <div class="award-3d-section">
+          <span class="acct-tac-kicker">HOW ACHIEVED</span>
+          <p id="award-3d-condition" class="award-3d-desc"></p>
+        </div>
+        <div class="award-3d-section">
+          <span class="acct-tac-kicker">MILITARY CITATION &amp; HERITAGE</span>
+          <p id="award-3d-heritage" class="award-3d-heritage"></p>
+        </div>
+        <div id="award-3d-motto-box" class="award-3d-motto-box">
+          <span class="acct-tac-kicker">ENGRAVED MOTTO</span>
+          <strong id="award-3d-motto">PRIMUS ICTUS</strong>
+        </div>
+        <div id="award-3d-footer-stat" class="award-3d-footer-stat"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- REUSABLE TWO-STEP INLINE CONFIRMATION MODAL -->
+  <div id="confirm-action-modal" class="storm-modal-backdrop" role="dialog" aria-modal="true" aria-label="Confirm Action" style="z-index:195;">
+    <div class="storm-dialog-card">
+      <div class="storm-dialog-head">
+        <h3 id="confirm-action-title">Confirm Action</h3>
+        <button id="btn-confirm-action-close" class="storm-circle-close" type="button" aria-label="Cancel">&times;</button>
+      </div>
+      <p id="confirm-action-desc" class="storm-dialog-desc">Are you sure?</p>
+      <div class="storm-dialog-actions" style="justify-content:flex-end;">
+        <button id="btn-confirm-action-cancel" class="storm-secondary-btn" type="button">Cancel</button>
+        <button id="btn-confirm-action-ok" class="storm-danger-btn" type="button">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- UNIVERSAL TOP-LEFT RETURN-TO-GARAGE ARROWHEAD (DIRECT BODY CHILD SO NOTHING EVER COVERS IT) -->
+  <button id="global-back-garage-x" class="global-back-garage-x" type="button" aria-label="Back to Garage" title="Back to Garage (ESC)">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+      <polyline points="15 5 8 12 15 19"/>
+    </svg>
+  </button>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
